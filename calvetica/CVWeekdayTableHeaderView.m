@@ -39,8 +39,24 @@
 
 	for (NSInteger i = 0; i <= NUM_LABELS; i++) {
 		UILabel *hourLabel = (UILabel *)[self viewWithTag:i + TAG_OFFSET];
-		if (PREFS.twentyFourHourFormat && i > 0)
+		if (!hourLabel) continue;
+		if (PREFS.twentyFourHourFormat && i > 0) {
 			hourLabel.text = [NSString stringWithFormat:@"%ld", (long)(i - 1)];
+		}
+		else if (i > 0) {
+			// "9am", like the times everywhere else, with the suffix set small so it
+			// fits the narrow gutter (the XIB's "9a" style was unique to this view)
+			NSInteger hour		= i - 1;
+			UIFont *font		= hourLabel.font;
+			NSString *number	= [NSString stringWithFormat:@"%ld", (long)(hour % 12 == 0 ? 12 : hour % 12)];
+			NSMutableAttributedString *text = [[NSMutableAttributedString alloc] initWithString:number
+																				 attributes:@{ NSFontAttributeName : font }];
+			[text appendAttributedString:[[NSAttributedString alloc] initWithString:(hour < 12 ? @"am" : @"pm")
+																		 attributes:@{ NSFontAttributeName : [font fontWithSize:font.pointSize * 0.72f] }]];
+			hourLabel.attributedText			= text;
+			hourLabel.adjustsFontSizeToFitWidth	= YES;
+			hourLabel.minimumScaleFactor		= 0.8f;
+		}
 		CGRect f		= hourLabel.frame;
 		f.size.height	= rowHeight;
 		f.size.width	= self.bounds.size.width - 5;
