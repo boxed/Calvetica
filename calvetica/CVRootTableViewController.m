@@ -41,6 +41,11 @@
 
 - (void)setTableView:(UITableView *)newTableView
 {
+    // the table view is shared: clear out what the previous controller floated over it
+    for (UIView *subview in [newTableView.subviews copy]) {
+        if (subview.tag == CVRootTableViewOverlayTag) [subview removeFromSuperview];
+    }
+
     _tableView                  = newTableView;
     _tableView.delegate         = self;
     _tableView.dataSource       = self;

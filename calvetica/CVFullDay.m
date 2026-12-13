@@ -11,7 +11,26 @@
 #import "CVReminderCell.h"
 
 
+static CGFloat const kAllDayBarHeight = 26.0f;
+
+
+@interface CVFullDay ()
+// A one-line summary of the day's all-day items, pinned to the top of the table
+// once their rows have scrolled out of view (the view opens scrolled down to the
+// current hour or the first event, which is always past them).
+@property (nonatomic, strong) UIControl   *allDayBar;
+@property (nonatomic, strong) UILabel     *allDayBarLabel;
+@property (nonatomic, strong) UIView      *allDayBarLine;
+@property (nonatomic, assign) NSInteger   allDayRowCount;
+@end
+
+
 @implementation CVFullDay
+
+- (void)dealloc
+{
+    [_allDayBar removeFromSuperview];
+}
 
 #pragma mark - Public
 
@@ -157,6 +176,7 @@
             [self calculateDurationBars];
 
             [self.tableView reloadData];
+            [self updateAllDayBar];
 
             if (completion) completion();
         }];
@@ -222,9 +242,7 @@
             [self.tableView numberOfSections] > indexPath.section &&
             [self.tableView numberOfRowsInSection:indexPath.section] > indexPath.row)
         {
-            [self.tableView scrollToRowAtIndexPath:indexPath
-                                  atScrollPosition:UITableViewScrollPositionTop
-                                          animated:animated];
+            [self scrollRowToTop:i animated:animated];
             break;
         }
     }
@@ -267,10 +285,22 @@
         [self.tableView numberOfSections] > 0 &&
         [self.tableView numberOfRowsInSection:0] > targetRow)
     {
-        [self.tableView scrollToRowAtIndexPath:[NSIndexPath indexPathForRow:targetRow inSection:0]
-                              atScrollPosition:UITableViewScrollPositionTop
-                                      animated:animated];
+        [self scrollRowToTop:targetRow animated:animated];
     }
+}
+
+// Scrolls a row to the top of the table, just under the all-day bar when the day has one.
+- (void)scrollRowToTop:(NSInteger)row animated:(BOOL)animated
+{
+    UITableView *tableView  = self.tableView;
+    CGFloat barHeight       = (self.allDayRowCount > 0 && row >= self.allDayRowCount ?
+                               round(kAllDayBarHeight * CVFontScale()) : 0);
+    // the top inset is covered by the week number label, when that is shown
+    CGFloat topInset        = tableView.contentInset.top;
+    CGFloat rowTop          = [tableView rectForRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:0]].origin.y;
+    CGFloat maxOffset       = MAX(-topInset, tableView.contentSize.height + tableView.contentInset.bottom - tableView.bounds.size.height);
+    CGFloat offset          = MAX(-topInset, MIN(maxOffset, rowTop - barHeight - topInset));
+    [tableView setContentOffset:CGPointMake(0, offset) animated:animated];
 }
 
 - (void)removeCalendarItem:(EKCalendarItem *)calendarItem
@@ -418,7 +448,119 @@
 
 
 
+- (void)scrollViewDidScroll:(UIScrollView *)scrollView
+{
+    [self layoutAllDayBar];
+}
+
+- (void)updateAppearanceForTraitChange
+{
+    [super updateAppearanceForTraitChange];
+    [self updateAllDayBar];
+}
+
+
+
+
 #pragma mark - Private
+
+- (void)updateAllDayBar
+{
+    UITableView *tableView = self.tableView;
+    if (!tableView || tableView.delegate != self) return;
+
+    // the all-day rows lead the list
+    NSMutableArray *allDayItems = [NSMutableArray array];
+    NSInteger allDayRowCount = 0;
+    for (CVCalendarItemCellModel *model in self.cellModelArray) {
+        if (!model.isAllDay) break;
+        allDayRowCount++;
+        if (model.calendarItem) [allDayItems addObject:model.calendarItem];
+    }
+    self.allDayRowCount = allDayRowCount;
+
+    if (allDayItems.count == 0) {
+        self.allDayBar.hidden = YES;
+        return;
+    }
+
+    if (!self.allDayBar) {
+        self.allDayBar                      = [UIControl new];
+        self.allDayBar.tag                  = CVRootTableViewOverlayTag;
+        self.allDayBar.layer.zPosition      = 10;
+        [self.allDayBar addTarget:self action:@selector(allDayBarWasTapped:) forControlEvents:UIControlEventTouchUpInside];
+
+        self.allDayBarLabel                 = [UILabel new];
+        self.allDayBarLabel.lineBreakMode   = NSLineBreakByTruncatingTail;
+        [self.allDayBar addSubview:self.allDayBarLabel];
+
+        self.allDayBarLine                  = [UIView new];
+        [self.allDayBar addSubview:self.allDayBarLine];
+    }
+    if (self.allDayBar.superview != tableView) {
+        [tableView addSubview:self.allDayBar];
+    }
+
+    self.allDayBar.backgroundColor      = calSecondaryBackground();
+    self.allDayBarLine.backgroundColor  = calGridLineColor();
+
+    CGFloat scale = CVFontScale();
+    NSMutableAttributedString *text = [[NSMutableAttributedString alloc]
+                                       initWithString:[NSLocalizedString(@"All day", @"Label for all-day items") uppercaseString]
+                                       attributes:@{ NSFontAttributeName : [UIFont systemFontOfSize:10 * scale weight:UIFontWeightMedium],
+                                                     NSForegroundColorAttributeName : calThemeColor() }];
+    NSMutableArray *titles = [NSMutableArray array];
+    for (EKCalendarItem *item in allDayItems) {
+        NSString *title = [item mys_title] ?: @"";
+        [titles addObject:title];
+        [text appendAttributedString:[[NSAttributedString alloc]
+                                      initWithString:@"   \u25CF "
+                                      attributes:@{ NSFontAttributeName : [UIFont systemFontOfSize:9 * scale],
+                                                    NSForegroundColorAttributeName : ([item.calendar customColor] ?: calTextColor()) }]];
+        [text appendAttributedString:[[NSAttributedString alloc]
+                                      initWithString:title
+                                      attributes:@{ NSFontAttributeName : [UIFont systemFontOfSize:12 * scale],
+                                                    NSForegroundColorAttributeName : calTextColor() }]];
+    }
+    self.allDayBarLabel.attributedText  = text;
+    self.allDayBar.isAccessibilityElement = YES;
+    self.allDayBar.accessibilityTraits  = UIAccessibilityTraitButton;
+    self.allDayBar.accessibilityLabel   = [NSString stringWithFormat:@"%@: %@",
+                                           NSLocalizedString(@"All day", @"Label for all-day items"),
+                                           [titles componentsJoinedByString:@", "]];
+
+    [self layoutAllDayBar];
+}
+
+- (void)layoutAllDayBar
+{
+    UITableView *tableView = self.tableView;
+    if (!self.allDayBar || self.allDayBar.superview != tableView) return;
+
+    if (self.allDayRowCount == 0 ||
+        [tableView numberOfSections] == 0 ||
+        [tableView numberOfRowsInSection:0] < self.allDayRowCount)
+    {
+        self.allDayBar.hidden = YES;
+        return;
+    }
+
+    CGFloat height          = round(kAllDayBarHeight * CVFontScale());
+    CGFloat top             = tableView.contentOffset.y + tableView.contentInset.top;
+    NSIndexPath *lastAllDay = [NSIndexPath indexPathForRow:self.allDayRowCount - 1 inSection:0];
+    CGFloat allDayBottom    = CGRectGetMaxY([tableView rectForRowAtIndexPath:lastAllDay]);
+
+    // only once the rows themselves are (all but) gone
+    self.allDayBar.hidden       = (top <= allDayBottom - height);
+    self.allDayBar.frame        = CGRectMake(0, top, tableView.bounds.size.width, height);
+    self.allDayBarLabel.frame   = CGRectMake(12, 0, self.allDayBar.width - 24, height);
+    self.allDayBarLine.frame    = CGRectMake(0, height - 0.5f, self.allDayBar.width, 0.5f);
+}
+
+- (void)allDayBarWasTapped:(id)sender
+{
+    [self.tableView setContentOffset:CGPointZero animated:YES];
+}
 
 - (void)calculateDurationBars
 {
