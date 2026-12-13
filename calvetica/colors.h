@@ -44,6 +44,9 @@ UIColor* calLegibleForegroundForColor(UIColor *color);
 /// Legible foreground (black or white) for the current theme color. Use for text
 /// and glyphs drawn on a theme-colored bar so they stay readable on light themes.
 UIColor* calThemeForegroundColor(void);
+/// The theme color as a background tint marking "today". Pass the strength that
+/// suits light mode; dark mode gets a stronger one.
+UIColor* calTodayTint(CGFloat lightModeAlpha);
 
 /// The factory default theme color (the patented Calvetica red).
 #define patentedDefaultRed [UIColor colorWithRed:215.0/255.0 green:0 blue:0 alpha:1]

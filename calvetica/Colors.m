@@ -56,6 +56,13 @@ UIColor* calThemeForegroundColor(void) {
     return calLegibleForegroundForColor(calThemeColor());
 }
 
+UIColor* calTodayTint(CGFloat lightModeAlpha) {
+    // A tint that reads on white all but disappears on black, so dark mode needs more of it.
+    BOOL isLight = UITraitCollection.currentTraitCollection.userInterfaceStyle == UIUserInterfaceStyleLight;
+    CGFloat alpha = isLight ? lightModeAlpha : MIN(1.0, lightModeAlpha * 2.5);
+    return [calThemeColor() colorWithAlphaComponent:alpha];
+}
+
 UIColor* calBackgroundColor(void) {
     if (UITraitCollection.currentTraitCollection.userInterfaceStyle == UIUserInterfaceStyleLight) {
         return [UIColor whiteColor];

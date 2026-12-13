@@ -238,7 +238,12 @@
     _todayImage.hidden = YES;
     if ([today mt_isOnOrAfter:_weekStartDate] && [today mt_isBefore:[_weekStartDate mt_endOfCurrentWeek]]) {
         _todayImage.hidden  = NO;
-        _todayImage.backgroundColor = calThemeColor();
+        // The storyboard dims this view to 15% and stacks it over the day numbers.
+        // The tint carries the strength instead, from behind them, so a stronger
+        // tint doesn't wash out today's number.
+        _todayImage.alpha           = 1;
+        _todayImage.backgroundColor = calTodayTint(0.15);
+        [_todayImage.superview sendSubviewToBack:_todayImage];
         CGFloat boxWidth    = self.bounds.size.width / (float)MTDateConstantDaysInWeek;
         CGRect f            = _todayImage.frame;
         f.origin.x          = floorf(boxWidth * ([today mt_weekdayOfWeek] - 1));

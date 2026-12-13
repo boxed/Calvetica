@@ -382,7 +382,7 @@ static CGFloat const kColoredDotSize = 8.0f;
     // made today's rows look disabled.
     self.backgroundColor = calBackgroundColor();
     self.contentView.backgroundColor = (_isToday ?
-                                        [calThemeColor() colorWithAlphaComponent:0.08] :
+                                        calTodayTint(0.08) :
                                         calBackgroundColor());
     self.dayLabel.textColor = _isToday ? calThemeColor() : UIColor.secondaryLabelColor;
 }
