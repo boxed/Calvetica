@@ -151,6 +151,7 @@ typedef NS_ENUM(NSUInteger, CVRootMonthViewMoveDirection) {
 - (void)viewDidLayoutSubviews
 {
     [super viewDidLayoutSubviews];
+    [self layoutRedBarButtons];
     if (PAD) {
         UITableView *tableView = self.monthTableViewController.tableView;
         CGFloat oldRowHeight = tableView.rowHeight;
@@ -1680,6 +1681,7 @@ shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherG
             // stretch day button container
             self.monthTableViewContainer.height = numberOfRows * h;
             self.redBar.height = self.monthTableViewContainer.height;
+            [self layoutRedBarButtons];
 
             // adjust table view
             CGRect r = self.rootTableView.frame;
@@ -1790,6 +1792,7 @@ shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherG
 
     self.weekdayTitleBar.frame          = CGRectMake(0, self.weekdayTitleBar.y, width, self.weekdayTitleBar.height);
     self.redBar.frame                   = CGRectMake(0, top, self.redBar.width, height - top);
+    [self layoutRedBarButtons];
     self.monthTableViewContainer.frame  = CGRectMake(self.redBar.width - 1, top, leftWidth - self.redBar.width + 1, height - top);
     self.rootTableView.frame            = CGRectMake(leftWidth + 1, top, width - leftWidth - 1, height - top);
 
@@ -1846,11 +1849,22 @@ shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherG
         _grayBarDateLabel.x         = _grayBarWeekdayLabel.frame.origin.x + [_grayBarWeekdayLabel sizeOfTextInLabel].width + MONTH_YEAR_TEXT_SPACING;
     }
     else {
-        NSInteger numberOfRows = [self.selectedDate numberOfCalendarRowsInCurrentMonth];
-        NSString *titleOfCurrentMonthAbbreviated = (numberOfRows != 4 ?
-                                                    [self.selectedDate stringWithTitleOfCurrentMonthAndYearAbbreviated:YES] :
-                                                    [self.selectedDate stringWithTitleOfCurrentMonthAbbreviated:YES]);
-        self.monthLabelControl.titleLabel.text = [titleOfCurrentMonthAbbreviated uppercaseString];
+        // The month name keeps its size and the year is set smaller, so the label
+        // leaves more of the red bar to the buttons above it.
+        NSInteger numberOfRows  = [self.selectedDate numberOfCalendarRowsInCurrentMonth];
+        UILabel *monthLabel     = self.monthLabelControl.titleLabel;
+        UIFont *monthFont       = [monthLabel.font fontWithSize:(IS_MAC ? 26 : 17)];
+        NSString *month         = [[self.selectedDate stringWithTitleOfCurrentMonthAbbreviated:YES] uppercaseString];
+        NSMutableAttributedString *title = [[NSMutableAttributedString alloc] initWithString:month
+                                                                                  attributes:@{ NSFontAttributeName : monthFont }];
+        if (numberOfRows != 4) {
+            NSString *year = [@" " stringByAppendingString:[self.selectedDate mt_stringFromDateWithFormat:@"yyyy" localized:YES]];
+            UIFont *yearFont = [monthFont fontWithSize:round(monthFont.pointSize * 0.7)];
+            [title appendAttributedString:[[NSAttributedString alloc] initWithString:year
+                                                                          attributes:@{ NSFontAttributeName : yearFont }]];
+        }
+        monthLabel.attributedText = title;
+        [self layoutRedBarButtons];
     }
 }
 
@@ -2192,13 +2206,43 @@ shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherG
     });
 }
 
-- (void)setupInboxBadge
+// The three red bar buttons were 40pt squares stacked 35pt apart, so their touch
+// areas overlapped. Each gets its own full-width slot instead, as close to 44pt
+// tall as the bar leaves room for above the rotated month label.
+- (void)layoutRedBarButtons
+{
+    if (PAD || !self.redBar) return;
+
+    // The month label is rotated to read upwards from the bottom of the bar, and
+    // its text runs past the top of its control: leave what the text really takes.
+    UILabel *monthLabel         = self.monthLabelControl.titleLabel;
+    CGFloat monthTextLength     = ceil(monthLabel.attributedText.size.width);
+    CGFloat monthTextBottom     = CGRectGetMaxY(self.monthLabelControl.frame) - monthLabel.x;
+    CGFloat available           = monthTextBottom - monthTextLength - 4;
+    CGFloat slotHeight          = MAX(30, MIN(44, floor(available / 3.0)));
+
+    NSInteger slot = 0;
+    for (UIView *button in @[self.openCalendarsButton, self.showViewOptionsButton, self.redBarPlusButton]) {
+        button.frame = CGRectMake(0, slot * slotHeight, self.redBar.width, slotHeight);
+        slot++;
+    }
+
+    self.inboxBadge.frame = [self inboxBadgeFrame];
+}
+
+- (CGRect)inboxBadgeFrame
 {
     CGFloat badgeSize = 8;
     CGRect buttonFrame = self.showViewOptionsButton.frame;
-    CGRect badgeFrame = CGRectMake(CGRectGetMaxX(buttonFrame) - badgeSize - 2,
-                                   buttonFrame.origin.y + 2,
-                                   badgeSize, badgeSize);
+    return CGRectMake(CGRectGetMaxX(buttonFrame) - badgeSize - 3,
+                      buttonFrame.origin.y + 4,
+                      badgeSize, badgeSize);
+}
+
+- (void)setupInboxBadge
+{
+    CGFloat badgeSize = 8;
+    CGRect badgeFrame = [self inboxBadgeFrame];
     UIView *badge = [[UIView alloc] initWithFrame:badgeFrame];
     badge.backgroundColor = [UIColor whiteColor];
     badge.layer.cornerRadius = badgeSize / 2;
