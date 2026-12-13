@@ -85,10 +85,11 @@
     // DRAW BACKGROUND LINES
 
     NSInteger numLines = 24;
-    CGFloat distanceBetweenLines = timeDimension / numLines;
+    NSInteger nightHours = PREFS.dayStartHour;
 
 	for (int i = 0; i < numLines; i++) {
-        CGFloat pos = floorf(distanceBetweenLines * i);
+        if (CVWeekAxisHourIsUnmarked(i, nightHours)) continue;
+        CGFloat pos = floorf(CVWeekAxisFractionForSeconds(i * MTDateConstantSecondsInHour, nightHours) * timeDimension);
         CGContextSetStrokeColorWithColor(context, [calGridLineColor() CGColor]);
         if (isRotated) {
             CGContextMoveToPoint(context, pos, 0);
@@ -133,7 +134,7 @@
             // otherwise it starts on this day
         } else {
             startSecondsIntoDay = e.startSeconds % MTDateConstantSecondsInDay;
-            eventTimePos = (startSecondsIntoDay / (float)MTDateConstantSecondsInDay) * timeDimension;
+            eventTimePos = CVWeekAxisFractionForSeconds(startSecondsIntoDay, nightHours) * timeDimension;
         }
 
 
@@ -147,7 +148,7 @@
         // otherise, it ends within this day
         else {
             endSecondsIntoDay = e.endSeconds % MTDateConstantSecondsInDay;
-            eventTimeSize = ((endSecondsIntoDay - startSecondsIntoDay) / (float)MTDateConstantSecondsInDay) * timeDimension;
+            eventTimeSize = (CVWeekAxisFractionForSeconds(endSecondsIntoDay, nightHours) * timeDimension) - eventTimePos;
         }
 
         CGFloat eventColumnSize = (columnDimension / e.overlaps);
@@ -198,17 +199,16 @@
         CGRect boxFrame = CGRectMake(e.x, e.y, e.width, e.height);
         
         CGContextSetFillColorWithColor(context, c);
-        CGContextSetStrokeColorWithColor(context, [calBorderColorLight() CGColor]);
-        CGContextSetLineWidth(context, 2.0f);
+        // A hairline in the grid's own color keeps a block distinct from one of the
+        // same calendar that it partly covers (a short event followed by a long one).
+        CGContextSetStrokeColorWithColor(context, [(self.backgroundColor ?: calBorderColorLight()) CGColor]);
+        CGContextSetLineWidth(context, 1.0f);
         
         CGContextSaveGState(context);
         
-        if (PAD) {
-            CVContextFillRoundedRect(context, boxFrame, 4.0f);
-        }
-        else {
-            CVContextFillRoundedRect(context, boxFrame, 2.0f);
-        }
+        CGFloat cornerRadius = PAD ? 4.0f : 2.0f;
+        CVContextFillRoundedRect(context, boxFrame, cornerRadius);
+        CVContextStrokeRoundedRect(context, boxFrame, cornerRadius);
         CGContextRestoreGState(context);
         
         
@@ -221,9 +221,11 @@
             CGContextSetFillColorWithColor(context, [[UIColor blackColor] CGColor]);
         }
         
+        // side-by-side events are narrow, so spend less of their width on padding
+        CGFloat textInset = (e.overlaps > 1 ? 2.0f : 3.0f);
         CGRect textFrame = boxFrame;
-        textFrame.origin.x += 3.0f;
-        textFrame.size.width -= 6.0f;
+        textFrame.origin.x += textInset;
+        textFrame.size.width -= textInset * 2.0f;
         
         if (PAD) {
             textFrame.origin.y += 1.0f;
@@ -234,8 +236,12 @@
             //textFrame.size.height -= 2.0f;
         }
         
+        // keep a title inside its own block instead of spilling over its neighbors
         NSString *title = [e.calendarItem mys_title];
+        CGContextSaveGState(context);
+        CGContextClipToRect(context, boxFrame);
         [title drawInRect:textFrame withFont:[UIFont systemFontOfSize:9.0f * CVGridFontScale()]];
+        CGContextRestoreGState(context);
     }
 }
 
@@ -277,14 +283,14 @@
     // figure the date
     CGPoint pointOfTouch = [gesture locationInView:self];
     CGFloat touchTimePos = isRotated ? pointOfTouch.x : pointOfTouch.y;
-    CGFloat percentThroughDay = touchTimePos / timeDimension;
-    CGFloat nearestHour = (percentThroughDay * MTDateConstantHoursInDay);
+    NSInteger nightHours = PREFS.dayStartHour;
+    NSInteger nearestHour = floor(CVWeekAxisSecondsForFraction(touchTimePos / timeDimension, nightHours) / MTDateConstantSecondsInHour);
+    nearestHour = MIN(nearestHour, MTDateConstantHoursInDay - 1);
     NSDate *dateToReturn = [[self.date mt_startOfCurrentDay] mt_dateByAddingYears:0 months:0 weeks:0 days:0 hours:nearestHour minutes:0 seconds:0];
 
     // figure placeholder rect
-    CGFloat hourSize = timeDimension / MTDateConstantHoursInDay;
-    CGFloat startPos = hourSize * nearestHour;
-    CGFloat endPos = hourSize * (nearestHour + 1);
+    CGFloat startPos = CVWeekAxisFractionForSeconds(nearestHour * MTDateConstantSecondsInHour, nightHours) * timeDimension;
+    CGFloat endPos = CVWeekAxisFractionForSeconds((nearestHour + 1) * MTDateConstantSecondsInHour, nightHours) * timeDimension;
     CGRect placeholderRect;
     if (isRotated) {
         placeholderRect = CGRectMake(startPos, 0, (endPos - startPos), columnDimension);

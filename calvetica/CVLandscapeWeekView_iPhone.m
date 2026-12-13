@@ -77,13 +77,24 @@
     }
     self.weeksTable.center = CGPointMake(CGRectGetMidX(safeBounds), CGRectGetMidY(safeBounds));
 
-    // Month/year label sits in the bottom right corner of the safe area.
+    // Month/year label: in the margin under the grid (beside the home indicator)
+    // when there is one, so it doesn't cover the last days' evenings; otherwise
+    // in the bottom right corner of the safe area.
     UIView *monthLabelContainer = self.monthAndYearLabel.superview;
     if (monthLabelContainer) {
+        CGFloat bottomMargin = self.view.safeAreaInsets.bottom;
         CGRect frame = monthLabelContainer.frame;
         frame.origin.x = CGRectGetMaxX(safeBounds) - frame.size.width;
-        frame.origin.y = CGRectGetMaxY(safeBounds) - frame.size.height;
-        monthLabelContainer.frame = frame;
+        if (bottomMargin >= 16) {
+            frame.origin.y      = CGRectGetMaxY(safeBounds);
+            frame.size.height   = bottomMargin;
+            monthLabelContainer.backgroundColor = [UIColor clearColor];
+        }
+        else {
+            frame.origin.y = CGRectGetMaxY(safeBounds) - frame.size.height;
+        }
+        monthLabelContainer.frame   = frame;
+        self.monthAndYearLabel.frame = monthLabelContainer.bounds;
     }
 }
 

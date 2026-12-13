@@ -11,10 +11,14 @@
 #import "NSDate+ViewHelpers.h"
 #import "colors.h"
 #import "dimensions.h"
+#import "geometry.h"
 
 
 #define NUM_LABELS 25
 #define TAG_OFFSET 99
+
+// how much of a short event's block must stay uncovered for its title to read
+static CGFloat const kMinVisibleTitleHeight = 8.0f;
 
 
 @implementation CVWeekdayTableViewCell
@@ -45,6 +49,9 @@
     _allDaySquaresView.delegate = self;
     // The "today" indicator bar is a hardcoded red in the XIB; follow the theme.
     _redBarView.backgroundColor = calThemeColor();
+    // The weekday name was a hardcoded dark red, which barely reads on the bar.
+    _weekdayTitleLabel.textColor    = [calThemeForegroundColor() colorWithAlphaComponent:0.8];
+    _monthDayTitleLabel.textColor   = calThemeForegroundColor();
 }
 
 //- (void)didMoveToWindow
@@ -103,6 +110,13 @@
     
     // copy the date so that its copied into the operation and not tied to the ivar
     NSDate *dateCopy = [_date copy];
+
+    // A short event is still drawn tall enough to hold its title, so for overlap
+    // purposes it lasts until enough of that block has passed to read the title
+    // (kMinVisibleTitleHeight); otherwise the next event would be drawn on top of it.
+    CGSize squaresSize      = _squaresView.bounds.size;
+    CGFloat timeDimension   = MAX(squaresSize.width, squaresSize.height);
+    NSInteger nightHours    = PREFS.dayStartHour;
     
     
     [MTq def:^{
@@ -138,6 +152,8 @@
         NSMutableArray *concurrentEvents                = [NSMutableArray new];       // a collection of events that occur simultaneously
         NSMutableArray *eventsToRemoveFromConcurrent    = [NSMutableArray new];
         NSMutableArray *eventSquareModels               = [NSMutableArray new];
+        NSMapTable *visualEndSecondsByShape             = [NSMapTable mapTableWithKeyOptions:(NSPointerFunctionsStrongMemory | NSPointerFunctionsObjectPointerPersonality)
+                                                                                valueOptions:NSPointerFunctionsStrongMemory];
         for (EKEvent *event in weekEvents) {
             
             CVCalendarItemShape *eventSquareModel    = [CVCalendarItemShape new];
@@ -145,11 +161,19 @@
             eventSquareModel.startSeconds           = [event.startingDate timeIntervalSinceDate:startOfDay];
             eventSquareModel.endSeconds             = [event.endingDate timeIntervalSinceDate:startOfDay];
 
+            NSInteger visualEndSeconds = eventSquareModel.endSeconds;
+            if (timeDimension > 0) {
+                CGFloat startFraction   = CVWeekAxisFractionForSeconds(MAX(0, eventSquareModel.startSeconds), nightHours);
+                CGFloat minEndFraction  = startFraction + (kMinVisibleTitleHeight / timeDimension);
+                visualEndSeconds        = MAX(visualEndSeconds, (NSInteger)CVWeekAxisSecondsForFraction(minEndFraction, nightHours));
+            }
+            [visualEndSecondsByShape setObject:@(visualEndSeconds) forKey:eventSquareModel];
+
             if (![event spansEntireDayOfDate:startOfDay]) {
                 
                 // if any concurrent events end before this one starts, it is no longer concurrent
                 for (CVCalendarItemShape *e in concurrentEvents) {
-                    if (e.endSeconds <= eventSquareModel.startSeconds) {
+                    if ([[visualEndSecondsByShape objectForKey:e] integerValue] <= eventSquareModel.startSeconds) {
                         [eventsToRemoveFromConcurrent addObject:e];
                     }
                 }

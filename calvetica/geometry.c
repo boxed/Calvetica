@@ -122,3 +122,42 @@ void CVContextStrokeRoundedRect(CGContextRef context, CGRect rect, CGFloat radiu
     CGContextClosePath(context);
     CGContextStrokePath(context);
 }
+
+#pragma mark - Week view time axis
+
+static long CVWeekAxisClampedNightHours(long nightHours) {
+    if (nightHours < 0) return 0;
+    if (nightHours > 12) return 12;
+    return nightHours;
+}
+
+CGFloat CVWeekAxisFractionForSeconds(double secondsIntoDay, long nightHours) {
+    double night = (double)CVWeekAxisClampedNightHours(nightHours);
+    double hours = secondsIntoDay / 3600.0;
+    if (hours < 0) hours = 0;
+    if (hours > 24) hours = 24;
+
+    double total = night * CV_WEEK_AXIS_NIGHT_HOUR_WEIGHT + (24.0 - night);
+    double units = (hours <= night ?
+                    hours * CV_WEEK_AXIS_NIGHT_HOUR_WEIGHT :
+                    night * CV_WEEK_AXIS_NIGHT_HOUR_WEIGHT + (hours - night));
+    return (CGFloat)(units / total);
+}
+
+double CVWeekAxisSecondsForFraction(CGFloat fraction, long nightHours) {
+    double night = (double)CVWeekAxisClampedNightHours(nightHours);
+    if (fraction < 0) fraction = 0;
+    if (fraction > 1) fraction = 1;
+
+    double total        = night * CV_WEEK_AXIS_NIGHT_HOUR_WEIGHT + (24.0 - night);
+    double units        = fraction * total;
+    double nightUnits   = night * CV_WEEK_AXIS_NIGHT_HOUR_WEIGHT;
+    double hours        = (units <= nightUnits ?
+                           units / CV_WEEK_AXIS_NIGHT_HOUR_WEIGHT :
+                           night + (units - nightUnits));
+    return hours * 3600.0;
+}
+
+bool CVWeekAxisHourIsUnmarked(long hour, long nightHours) {
+    return hour < CVWeekAxisClampedNightHours(nightHours) && (hour % CV_WEEK_AXIS_NIGHT_HOUR_STRIDE) != 0;
+}
