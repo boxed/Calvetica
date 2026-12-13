@@ -180,6 +180,7 @@ typedef NS_ENUM(NSUInteger, CVRootMonthViewMoveDirection) {
 - (void)viewSafeAreaInsetsDidChange
 {
     [super viewSafeAreaInsetsDidChange];
+    [self updateRootTableInsets];
     if ([CVAppDelegate hasNotch]) {
         CGFloat topHeight = [self safeAreaTopHeight];
         _monthTableViewContainer.y = topHeight;
@@ -1618,7 +1619,7 @@ shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherG
 
     if (!PREFS.showWeekNumbers) {
         self.weekNumberLabel.hidden = YES;
-        self.rootTableView.contentInset = UIEdgeInsetsZero;
+        [self updateRootTableInsets];
         return;
     }
 
@@ -1641,7 +1642,25 @@ shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherG
     self.weekNumberLabel.frame = frame;
 
     // Add content inset so table content doesn't go behind the label
-    self.rootTableView.contentInset = UIEdgeInsetsMake(labelHeight, 0, 0, 0);
+    [self updateRootTableInsets];
+}
+
+// Top: room for the week number label, when it's shown. Bottom: the list runs to
+// the edge of the screen, so leave enough to scroll the last row clear of the home
+// indicator. That is less than the full bottom safe area, which also allows for
+// the screen's rounded corners and would leave a needlessly tall gap.
+- (void)updateRootTableInsets
+{
+    static const CGFloat kWeekNumberLabelHeight     = 20;
+    static const CGFloat kHomeIndicatorClearance    = 21;   // the indicator's top edge is 13pt up
+
+    CGFloat top     = self.weekNumberLabel.hidden ? 0 : kWeekNumberLabelHeight;
+    CGFloat bottom  = MIN(self.view.safeAreaInsets.bottom, kHomeIndicatorClearance);
+
+    UIEdgeInsets insets = UIEdgeInsetsMake(top, 0, bottom, 0);
+    if (!UIEdgeInsetsEqualToEdgeInsets(self.rootTableView.contentInset, insets)) {
+        self.rootTableView.contentInset = insets;
+    }
 }
 
 - (void)setUpMonthTableViewController
