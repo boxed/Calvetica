@@ -213,7 +213,7 @@ static CGFloat const kColoredDotSize = 8.0f;
     self.endAMPMLabel.frame = CGRectMake(timeColumnX + timeHourW, endTimeY + 1, timeAmpmW, 11 * scale);
 
     // All day label (right-aligned in time column area)
-    self.allDayLabel.frame = CGRectMake(timeColumnX - 15, (contentHeight - 14 * scale) / 2, timeColumnW, 14 * scale);
+    self.allDayLabel.frame = CGRectMake(timeColumnX, (contentHeight - 14 * scale) / 2, timeColumnW, 14 * scale);
 
     // Accessory button (right side, flush to cell edge)
     CGFloat accessoryWidth = 44;
@@ -223,9 +223,9 @@ static CGFloat const kColoredDotSize = 8.0f;
     self.cellAccessoryButton.frame = CGRectMake(accessoryX, 0, accessoryWidth, cellHeight);
     self.cellAccessoryButton.mode = self.cellAccessoryButton.mode;
 
-    // Colored dot and title — aligned with start time center
+    // Colored dot and title — aligned with start time center, clear of the AM/PM suffix
     CGFloat dotGap = 5 * scale;
-    CGFloat dotX = timeColumnX + timeColumnW - dotGap;
+    CGFloat dotX = timeColumnX + timeColumnW + dotGap;
     CGFloat titleLabelX = dotX + dotSize + dotGap;
     CGFloat titleWidth = accessoryX - titleLabelX - 8;
     CGFloat titleH = 20 * scale;
@@ -376,14 +376,13 @@ static CGFloat const kColoredDotSize = 8.0f;
 
 - (void)updateBackgroundColor
 {
-    if (_isToday) {
-        // Use a light gray in light mode, dark gray in dark mode
-        self.backgroundColor = calBorderColorLight();
-        self.contentView.backgroundColor = calBorderColorLight();
-    } else {
-        self.backgroundColor = calBackgroundColor();
-        self.contentView.backgroundColor = calBackgroundColor();
-    }
+    // Today gets a faint theme tint and a theme-colored day label; a gray fill
+    // made today's rows look disabled.
+    self.backgroundColor = calBackgroundColor();
+    self.contentView.backgroundColor = (_isToday ?
+                                        [calThemeColor() colorWithAlphaComponent:0.08] :
+                                        calBackgroundColor());
+    self.dayLabel.textColor = _isToday ? calThemeColor() : UIColor.secondaryLabelColor;
 }
 
 - (void)resetAccessoryButton

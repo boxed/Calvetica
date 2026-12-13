@@ -141,7 +141,7 @@ static CGFloat const kColoredDotSize = 14.0f;
 
     // Colored dot and title
     CGFloat dotGap = 5 * scale;
-    CGFloat dotX = timeColumnX + timeColumnW - dotGap;
+    CGFloat dotX = timeColumnX + timeColumnW + dotGap;
     CGFloat titleLabelX = dotX + dotSize + dotGap;
     CGFloat titleWidth = contentWidth - titleLabelX - 8;
 
@@ -185,14 +185,13 @@ static CGFloat const kColoredDotSize = 14.0f;
 
 - (void)updateBackgroundColor
 {
-    if (_isToday) {
-        // Use a light gray in light mode, dark gray in dark mode
-        self.backgroundColor = calBorderColorLight();
-        self.contentView.backgroundColor = calBorderColorLight();
-    } else {
-        self.backgroundColor = calBackgroundColor();
-        self.contentView.backgroundColor = calBackgroundColor();
-    }
+    // Today gets a faint theme tint and a theme-colored day label; a gray fill
+    // made today's rows look disabled.
+    self.backgroundColor = calBackgroundColor();
+    self.contentView.backgroundColor = (_isToday ?
+                                        [calThemeColor() colorWithAlphaComponent:0.08] :
+                                        calBackgroundColor());
+    self.dayLabel.textColor = _isToday ? calThemeColor() : UIColor.secondaryLabelColor;
 }
 
 @end
