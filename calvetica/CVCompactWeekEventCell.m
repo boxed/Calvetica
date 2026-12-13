@@ -297,6 +297,8 @@ static CGFloat const kColoredDotSize = 8.0f;
 
         if (!event.calendar.allowsContentModifications) {
             self.cellAccessoryButton.alpha = 0.3;
+        } else if (event.alarms.count == 0) {
+            self.cellAccessoryButton.alpha = 0.4;
         } else {
             self.cellAccessoryButton.alpha = 1;
         }

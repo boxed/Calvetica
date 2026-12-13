@@ -335,8 +335,11 @@
         [string appendString:[self.endingDate mt_stringFromDateWithShortMonth]];
         [string appendString:@" "];
         [string appendFormat:@"%lu", (unsigned long)[self.endingDate mt_dayOfMonth]];
-        [string appendString:@" "]; 
-        [string appendString:hourAndMinute];
+        // a multi-day all-day event ends on a day, not at 11:59 PM
+        if (!self.isAllDay) {
+            [string appendString:@" "];
+            [string appendString:hourAndMinute];
+        }
     }
     
     return string;

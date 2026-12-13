@@ -206,8 +206,11 @@ static NSString * const kCellIdentifier = @"CVEventCell";
     CGFloat timeX          = 8;
     CGFloat timeW          = 51 * s;
     CGFloat timeColumnEnd  = timeX + timeW;
-    CGFloat contentY       = 5 * s;
     CGFloat contentH       = 18 * s;
+    // an event with nothing on its second line sits centered in the row
+    BOOL hasSecondLine     = (self.redSubtitleLabel.text.length > 0 || !_repeatTinyIcon.hidden || !_notesTinyIcon.hidden ||
+                              !_locationTinyIcon.hidden || !_attendeesTinyIcon.hidden);
+    CGFloat contentY       = (_event && !hasSecondLine) ? (h - contentH) / 2 : 5 * s;
     CGFloat dotMargin      = 8;
     CGFloat dotSize        = 10 * s;
     CGFloat dotX           = timeColumnEnd + dotMargin;
@@ -310,12 +313,21 @@ static NSString * const kCellIdentifier = @"CVEventCell";
         self.coloredDotView.color = [_event.calendar customColor];
         self.cellAccessoryButton.defaultImage = [UIImage imageNamed:(_event.alarms.count > 0 ? @"icon_alarm_selected" : @"icon_alarm")];
 
+        // Full strength only when there is an alarm to show; otherwise the
+        // button stays tappable but recedes, so a list of events isn't a column
+        // of identical clocks.
         if (!newEvent.calendar.allowsContentModifications) {
             self.cellAccessoryButton.alpha = 0.3;
+        }
+        else if (_event.alarms.count == 0) {
+            self.cellAccessoryButton.alpha = 0.4;
         }
         else {
             self.cellAccessoryButton.alpha = 1;
         }
+
+        // An all-day event that ends the day it starts has no end time worth showing.
+        BOOL endTimeIsRedundant = _event.isAllDay && [_event.endingDate mt_isWithinSameDay:_event.startingDate];
 
 
         // figure out subtitle text
@@ -329,7 +341,7 @@ static NSString * const kCellIdentifier = @"CVEventCell";
             for (NSDictionary *dict in subtitlePriorities) {
                 if ([[dict objectForKey:@"TitleKey"] isEqualToString:@"End Time"]) {
                     BOOL hidden = [[dict objectForKey:@"HiddenKey"] boolValue];
-                    if (!hidden) {
+                    if (!hidden && !endTimeIsRedundant) {
                         subtitleText = [_event stringWithRelativeEndTime];
                         break;
                     }
@@ -338,7 +350,7 @@ static NSString * const kCellIdentifier = @"CVEventCell";
 
                 else if ([[dict objectForKey:@"TitleKey"] isEqualToString:@"End Time + Repeat"]) {
                     BOOL hidden = [[dict objectForKey:@"HiddenKey"] boolValue];
-                    if (!hidden && [_event.recurrenceRules lastObject]) {
+                    if (!hidden && !endTimeIsRedundant && [_event.recurrenceRules lastObject]) {
                         subtitleText = [_event stringWithRelativeEndTimeAndRepeat];
                         break;
                     }
@@ -357,7 +369,7 @@ static NSString * const kCellIdentifier = @"CVEventCell";
                 else if ([[dict objectForKey:@"TitleKey"] isEqualToString:@"End Time (if not default)"]) {
                     BOOL hidden = [[dict objectForKey:@"HiddenKey"] boolValue];
                     BOOL isNotDefaultDuration = [_event eventDuration] != PREFS.defaultDuration;
-                    if (!hidden && isNotDefaultDuration) {
+                    if (!hidden && !endTimeIsRedundant && isNotDefaultDuration) {
                         subtitleText = [_event stringWithRelativeEndTime];
                         break;
                     }
@@ -408,7 +420,7 @@ static NSString * const kCellIdentifier = @"CVEventCell";
         _locationTinyIcon.hidden = !(_event.location && ![_event.location isEqualToString:@""]);
         _attendeesTinyIcon.hidden = !(_event.attendees && _event.attendees.count > 0);
 
-        [self layoutTinyIcons];
+        [self setNeedsLayout];
 
     } else {
 
