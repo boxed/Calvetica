@@ -73,26 +73,19 @@
 {
     [super viewWillAppear:animated];
     
-    self.fullDayButton.backgroundColorHighlighted   = calDimmedText();
-    self.fullDayButton.textColorHighlighted         = calBackgroundColor();
-    self.fullDayButton.backgroundColorSelected      = calDimmedText();
-    self.fullDayButton.textColorSelected            = calBackgroundColor();
-    self.agendaDayButton.backgroundColorHighlighted = calDimmedText();
-    self.agendaDayButton.textColorHighlighted       = calBackgroundColor();
-    self.agendaDayButton.backgroundColorSelected    = calDimmedText();
-    self.agendaDayButton.textColorSelected          = calBackgroundColor();
-    self.weekButton.backgroundColorHighlighted      = calDimmedText();
-    self.weekButton.textColorHighlighted            = calBackgroundColor();
-    self.weekButton.backgroundColorSelected         = calDimmedText();
-    self.weekButton.textColorSelected               = calBackgroundColor();
-    self.detailedWeekButton.backgroundColorHighlighted      = calDimmedText();
-    self.detailedWeekButton.textColorHighlighted            = calBackgroundColor();
-    self.detailedWeekButton.backgroundColorSelected         = calDimmedText();
-    self.detailedWeekButton.textColorSelected               = calBackgroundColor();
-    self.compactWeekButton.backgroundColorHighlighted       = calDimmedText();
-    self.compactWeekButton.textColorHighlighted             = calBackgroundColor();
-    self.compactWeekButton.backgroundColorSelected          = calDimmedText();
-    self.compactWeekButton.textColorSelected                = calBackgroundColor();
+    for (CVRoundedToggleButton *button in @[self.fullDayButton, self.agendaDayButton, self.weekButton,
+                                            self.detailedWeekButton, self.compactWeekButton]) {
+        button.backgroundColorHighlighted   = calDimmedText();
+        button.textColorHighlighted         = calBackgroundColor();
+        button.backgroundColorSelected      = calDimmedText();
+        button.textColorSelected            = calBackgroundColor();
+
+        // UIButton re-applies its per-state title color on layout, which would
+        // otherwise put the normal (dark) title back on the dark selected fill.
+        [button setTitleColor:calBackgroundColor() forState:UIControlStateSelected];
+        [button setTitleColor:calBackgroundColor() forState:UIControlStateHighlighted];
+        [button setTitleColor:calBackgroundColor() forState:UIControlStateSelected | UIControlStateHighlighted];
+    }
 
     self.currentViewMode = _currentViewMode;
 }
