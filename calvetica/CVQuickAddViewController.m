@@ -185,6 +185,10 @@
 	if (!PREFS.twentyFourHourFormat) {
 		hour = (hour % 12) + (_isAM ? 0 : 12);
 	}
+	// on a 24 hour clock an untouched keypad means noon too, not midnight
+	else if (self.hourDigits.count == 0 && self.minuteDigits.count == 0) {
+		hour = 12;
+	}
 	
 	// create the start date
 	self.startDate = [[self.startDate mt_startOfCurrentDay] mt_dateByAddingYears:0 months:0 weeks:0 days:0 hours:hour minutes:minute seconds:0];
@@ -219,12 +223,12 @@
 	
 	NSMutableString *string = [NSMutableString string];
 
-    // Until a time is typed, show the time the event will get (12 o'clock on a
-    // 12-hour clock, not "00:00pm"), dimmed to mark it as a default.
+    // Until a time is typed, show the time the event will get (12 o'clock, not
+    // "00:00pm"), dimmed to mark it as a default.
     BOOL nothingTyped = (self.hourDigits.count == 0 && self.minuteDigits.count == 0);
     _startTimeLabel.alpha = nothingTyped ? 0.55f : 1.0f;
 
-	[string appendString:(nothingTyped && !PREFS.twentyFourHourFormat ? @"12" : [self hourStringFromHourDigits])];
+	[string appendString:(nothingTyped ? @"12" : [self hourStringFromHourDigits])];
 	[string appendString:@":"];
 	[string appendString:[self minuteStringFromMinuteDigits]];
 	
@@ -440,14 +444,13 @@
     self.moreButton.layer.masksToBounds     = YES;
 
 
-    if (!PREFS.twentyFourHourFormat) {
-        [self.ampmButton setTitle:(self.isAM ? @"pm" : @"am") forState:UIControlStateNormal];
-    }
+    // on a 24 hour clock the am/pm key has nothing to switch
+    [self.ampmButton setTitle:(PREFS.twentyFourHourFormat ? @"" : (self.isAM ? @"pm" : @"am")) forState:UIControlStateNormal];
 
     // Show the default time right away. Working out the start and end it stands
     // for waits a turn, so a caller's displayDefault can read the start date first.
     _startTimeLabel.alpha   = 0.55f;
-    _startTimeLabel.text    = (PREFS.twentyFourHourFormat ? @"00:00" : (self.isAM ? @"12:00am" : @"12:00pm"));
+    _startTimeLabel.text    = (PREFS.twentyFourHourFormat ? @"12:00" : (self.isAM ? @"12:00am" : @"12:00pm"));
     dispatch_async(dispatch_get_main_queue(), ^{
         if (self.hourDigits.count == 0 && self.minuteDigits.count == 0 && self.startDate) {
             [self renderEventStartTimeString];
