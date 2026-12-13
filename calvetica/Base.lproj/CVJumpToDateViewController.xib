@@ -11,6 +11,8 @@
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="CVJumpToDateViewController">
             <connections>
                 <outlet property="contentControllerContainer" destination="16" id="17"/>
+                <outlet property="doneButton" destination="13" id="jtD-dn-b02"/>
+                <outlet property="todayButton" destination="12" id="jtD-td-b01"/>
                 <outlet property="view" destination="5" id="25"/>
             </connections>
         </placeholder>

@@ -9,6 +9,12 @@
 #import "CVJumpToDateViewController.h"
 
 
+@interface CVJumpToDateViewController ()
+@property (nonatomic, weak) IBOutlet UIControl *todayButton;
+@property (nonatomic, weak) IBOutlet UIControl *doneButton;
+@end
+
+
 @implementation CVJumpToDateViewController
 
 
@@ -30,6 +36,13 @@
     _contentViewController.view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [self.contentControllerContainer addSubview:_contentViewController.view];
     [super viewDidLoad];
+}
+
+- (void)viewDidLayoutSubviews
+{
+    [super viewDidLayoutSubviews];
+    // Done confirms the picked date; Today is the shortcut beside it.
+    [self layoutActionBarWithSecondaryButton:self.todayButton primaryButtons:@[self.doneButton]];
 }
 
 
