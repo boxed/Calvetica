@@ -11,6 +11,10 @@
 #import "colors.h"
 
 
+@interface CVTextToggleButton ()
+@property (nonatomic, strong) UIView *selectionIndicator;
+@end
+
 @implementation CVTextToggleButton
 
 - (void)setup 
@@ -30,6 +34,40 @@
     } else {
         [self.titleLabel setWhiteWithDarkShadow];
     }
+    [self updateSelectionIndicator];
+}
+
+- (void)layoutSubviews
+{
+    [super layoutSubviews];
+    [self updateSelectionIndicator];
+}
+
+// A text color change alone is easy to miss, so the selected tab is also
+// underlined and set in a heavier weight.
+- (void)updateSelectionIndicator
+{
+    UILabel *label = self.titleLabel;
+    if (!label) return;
+
+    if (!self.selectionIndicator) {
+        self.selectionIndicator = [[UIView alloc] init];
+        self.selectionIndicator.userInteractionEnabled = NO;
+        // below the label: the label has to stay the last subview (see -titleLabel)
+        [self insertSubview:self.selectionIndicator atIndex:0];
+    }
+
+    label.font = [UIFont systemFontOfSize:label.font.pointSize
+                                   weight:(self.selected ? UIFontWeightSemibold : UIFontWeightRegular)];
+
+    CGFloat thickness   = 3;
+    CGFloat width       = [label sizeThatFits:CGSizeMake(CGFLOAT_MAX, self.bounds.size.height)].width;
+    self.selectionIndicator.frame = CGRectMake(round((self.bounds.size.width - width) / 2.0),
+                                               self.bounds.size.height - thickness,
+                                               width,
+                                               thickness);
+    self.selectionIndicator.backgroundColor = label.textColor;
+    self.selectionIndicator.hidden = !self.selected;
 }
 
 @end

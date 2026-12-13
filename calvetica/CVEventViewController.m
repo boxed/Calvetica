@@ -19,6 +19,7 @@
     if (self) {
         self.event = initEvent;
         _mode = initMode;
+        self.modalMaximizesWidth = YES;
     }
     return self;
 }
@@ -88,6 +89,16 @@
 		_saveButton.userInteractionEnabled = NO;
 		_saveButton.alpha = 0.5;
 	}
+}
+
+- (void)viewDidLayoutSubviews
+{
+    [super viewDidLayoutSubviews];
+
+    NSMutableArray<UIControl *> *primaryButtons = [NSMutableArray array];
+    if (_saveButton)  [primaryButtons addObject:_saveButton];
+    if (_applyButton) [primaryButtons addObject:_applyButton];
+    [self layoutActionBarWithSecondaryButton:_cancelButton primaryButtons:primaryButtons];
 }
 
 

@@ -11,6 +11,8 @@
 #import "CVPopoverModalViewController_iPad.h"
 #import "UIViewController+Utilities.h"
 #import "animations.h"
+#import "CVButton.h"
+#import "colors.h"
 
 
 @interface CVViewController ()
@@ -384,6 +386,40 @@
 }
 
 
+
+
+
+
+#pragma mark - Action Bar
+
+- (void)layoutActionBarWithSecondaryButton:(UIControl *)secondaryButton
+                            primaryButtons:(NSArray<UIControl *> *)primaryButtons
+{
+    UIView *bar = secondaryButton.superview;
+    if (!bar) return;
+
+    CGFloat width           = bar.bounds.size.width;
+    CGFloat height          = bar.bounds.size.height;
+    CGFloat secondaryWidth  = round(width / 3.0);
+
+    secondaryButton.frame = CGRectMake(0, 0, secondaryWidth, height);
+    if ([secondaryButton isKindOfClass:[CVButton class]]) {
+        CVButton *button                    = (CVButton *)secondaryButton;
+        button.backgroundColorNormal        = calThemeColorDark();
+        button.backgroundColorHighlighted   = calThemeColorDarker();
+        button.backgroundColor              = button.backgroundColorNormal;
+        button.titleLabel.frame             = button.bounds;
+    }
+
+    for (UIControl *primaryButton in primaryButtons) {
+        primaryButton.frame = CGRectMake(secondaryWidth, 0, width - secondaryWidth, height);
+        if ([primaryButton isKindOfClass:[CVButton class]]) {
+            UILabel *label  = [(CVButton *)primaryButton titleLabel];
+            label.frame     = primaryButton.bounds;
+            label.font      = [UIFont systemFontOfSize:label.font.pointSize weight:UIFontWeightSemibold];
+        }
+    }
+}
 
 
 

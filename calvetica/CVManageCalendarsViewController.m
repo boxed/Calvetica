@@ -13,6 +13,8 @@
 
 @interface CVManageCalendarsViewController ()
 @property (nonatomic, strong) UIButton *showAllFooterView;
+@property (nonatomic, weak) IBOutlet UIControl *cancelButton;
+@property (nonatomic, weak) IBOutlet UIControl *saveButton;
 @end
 
 
@@ -30,6 +32,7 @@
     if (self) {
         self.cellDataHolderArray = [NSMutableArray array];
         [self loadCellDataHolderArray];
+        self.modalMaximizesWidth = YES;
     }
     return self;
 }
@@ -38,6 +41,19 @@
 {
     self.controllerTitle.text = @"SHOW EVENT CALENDARS";
     self.tableView.tableFooterView = self.showAllFooterView;
+
+    // Size the dialog to its list rather than leaving a tall empty area under it.
+    [self.tableView layoutIfNeeded];
+    CGFloat chromeHeight        = self.view.height - self.tableView.height;
+    self.modalPreferredHeight   = chromeHeight + self.tableView.contentSize.height;
+}
+
+- (void)viewDidLayoutSubviews
+{
+    [super viewDidLayoutSubviews];
+    if (self.saveButton) {
+        [self layoutActionBarWithSecondaryButton:self.cancelButton primaryButtons:@[self.saveButton]];
+    }
 }
 
 

@@ -42,6 +42,12 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)viewDidAppearAfterLoad:(BOOL)animated;
 
 - (void)hideKeyboard;
+
+/// Lays out a modal's bottom action bar so the dismissing action reads as secondary
+/// (left third, darker shade) and the committing action as primary (the rest, bold).
+/// Pass every button that can occupy the primary slot.
+- (void)layoutActionBarWithSecondaryButton:(nullable UIControl *)secondaryButton
+                            primaryButtons:(NSArray<UIControl *> *)primaryButtons;
 - (IBAction)accessoryViewCloseButtonTapped:(id)sender;
 
 // page

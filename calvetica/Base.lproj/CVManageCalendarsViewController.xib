@@ -11,7 +11,9 @@
     <objects>
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="CVManageCalendarsViewController">
             <connections>
+                <outlet property="cancelButton" destination="74" id="cvA-cn-b01"/>
                 <outlet property="controllerTitle" destination="44" id="71"/>
+                <outlet property="saveButton" destination="73" id="cvA-sv-b02"/>
                 <outlet property="tableView" destination="47" id="68"/>
                 <outlet property="view" destination="33" id="66"/>
             </connections>
