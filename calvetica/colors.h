@@ -21,7 +21,7 @@ UIColor* calSecondaryText(void);
 UIColor* calTertiaryText(void);
 UIColor* calQuaternaryText(void);
 UIColor* calDimmedText(void);
-UIColor* calWeekdayHeaderText(void);
+UIColor* calWeekdayHeaderBackground(void);
 
 #define patentedClear [UIColor clearColor]
 

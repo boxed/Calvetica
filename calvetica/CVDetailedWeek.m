@@ -328,7 +328,7 @@
     CVTableSectionHeaderView *sectionView   = [CVTableSectionHeaderView fromNibOfSameName];
     NSString *title                         = [[day stringWithTitleOfCurrentWeekDayAndMonthDayAbbreviated:NO] lowercaseString];
     sectionView.weekdayLabel.text           = title;
-    sectionView.backgroundColor             = [day mt_isWithinSameDay:[NSDate date]] ? patentedRed : calWeekdayHeaderText();
+    sectionView.backgroundColor             = [day mt_isWithinSameDay:[NSDate date]] ? patentedRed : calWeekdayHeaderBackground();
 
     return sectionView;
 }

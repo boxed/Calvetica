@@ -140,8 +140,15 @@ UIColor* calDimmedText(void) {
 }
 
 
-UIColor* calWeekdayHeaderText(void) {
-    return calAdaptiveTextColor(0.7);
+UIColor* calWeekdayHeaderBackground(void) {
+    // Carries white text, so it stays dark in both appearances (about 4.7:1 in
+    // light mode) instead of mirroring the way the text grays do.
+    BOOL dark = UITraitCollection.currentTraitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
+    CGFloat value = dark ? 0.30 : 0.45;
+    if (UIAccessibilityDarkerSystemColorsEnabled()) {
+        value -= 0.12;
+    }
+    return [UIColor colorWithWhite:value alpha:1.0];
 }
 
 #pragma mark - Semantic Colors
