@@ -325,7 +325,8 @@
 
 	NSString *hourAndMinute = [self.endingDate stringWithHourMinuteAndLowercaseAMPM];
 
-    NSMutableString *string = [NSMutableString stringWithString:@"ENDS: "];
+    // reads on from the start time shown beside the row: "11:00am ... until 12:30pm"
+    NSMutableString *string = [NSMutableString stringWithFormat:@"%@ ", NSLocalizedString(@"until", @"Prefix of an event's end time in the event lists, e.g. 'until 12:30pm'")];
 
 	if ([self.endingDate mt_isWithinSameDay:self.startingDate]) {
 		[string appendString:hourAndMinute];
