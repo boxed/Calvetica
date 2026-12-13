@@ -230,6 +230,49 @@
     }
 }
 
+- (void)scrollToDate:(NSDate *)date animated:(BOOL)animated
+{
+    // today opens at the current hour instead (see scrollToCurrentHourAnimated:)
+    if ([date mt_isWithinSameDay:[NSDate date]]) return;
+
+    // Any other day opens at its first timed item, or at the start of the working
+    // day when it has none, rather than at a screen of empty hours after midnight.
+    NSInteger targetRow     = NSNotFound;
+    NSInteger startHourRow  = NSNotFound;
+    for (NSInteger i = 0; i < self.cellModelArray.count; i++) {
+        CVCalendarItemCellModel *model = [self.cellModelArray objectAtIndex:i];
+        if (model.isAllDay || !model.date) continue;
+
+        if (model.calendarItem) {
+            targetRow = i;
+            // keep the hour row above an off-the-hour item in view
+            if (i > 0 && ![model.date mt_isStartOfAnHour]) {
+                CVCalendarItemCellModel *previous = [self.cellModelArray objectAtIndex:i - 1];
+                if (!previous.calendarItem && previous.date) {
+                    targetRow = i - 1;
+                }
+            }
+            break;
+        }
+
+        if (startHourRow == NSNotFound && [model.date mt_hourOfDay] >= PREFS.dayStartHour) {
+            startHourRow = i;
+        }
+    }
+    if (targetRow == NSNotFound) {
+        targetRow = startHourRow;
+    }
+
+    if (targetRow != NSNotFound &&
+        [self.tableView numberOfSections] > 0 &&
+        [self.tableView numberOfRowsInSection:0] > targetRow)
+    {
+        [self.tableView scrollToRowAtIndexPath:[NSIndexPath indexPathForRow:targetRow inSection:0]
+                              atScrollPosition:UITableViewScrollPositionTop
+                                      animated:animated];
+    }
+}
+
 - (void)removeCalendarItem:(EKCalendarItem *)calendarItem
 {
     for (CVCalendarItemCellModel *model in [self.cellModelArray copy]) {
