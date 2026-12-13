@@ -13,7 +13,7 @@
 
 
 @implementation CVWeekTableViewCell {
-    BOOL _dayIsEvenMonth[7];
+    BOOL _dayIsShaded[7];
 }
 
 - (void)awakeFromNib
@@ -72,7 +72,6 @@
     for (NSInteger i = 0; i < 7; i++) {
         NSDate *date = [_weekStartDate mt_dateDaysAfter:i];
         NSInteger dayOfMonth = [date mt_dayOfMonth];
-        _dayIsEvenMonth[i] = [date mt_monthOfYear] % 2 == 0;
         NSInteger num = i + 100;
         UILabel *label = (UILabel *)[self viewWithTag:num];
         label.text = [NSString stringWithFormat:@"%ld", (long)dayOfMonth];
@@ -105,12 +104,51 @@
             }
         }
     }
+
+    [self updateDayShading];
 }
 
 - (void)setSelectedDate:(NSDate *)newSelectedDate
 {
     _selectedDate = newSelectedDate;
     if (!newSelectedDate) return;
+    [self updateDayShading];
+}
+
+- (void)setHighlightsSelectedMonth:(BOOL)highlightsSelectedMonth
+{
+    if (_highlightsSelectedMonth == highlightsSelectedMonth) return;
+    _highlightsSelectedMonth = highlightsSelectedMonth;
+    [self updateDayShading];
+}
+
+// Every other month is shaded so months stay distinct while the grid scrolls.
+// With highlightsSelectedMonth the bands are anchored to the selected day: its
+// month (the one named in the red bar) is always plain and its neighbors shaded,
+// rather than whichever months happen to be even.
+- (void)updateDayShading
+{
+    if (!_weekStartDate) return;
+
+    NSInteger selectedMonthIndex = ([_selectedDate mt_year] * 12) + [_selectedDate mt_monthOfYear];
+
+    BOOL changed = NO;
+    for (NSInteger i = 0; i < 7; i++) {
+        NSDate *date = [_weekStartDate mt_dateDaysAfter:i];
+        BOOL shaded;
+        if (!_highlightsSelectedMonth || !_selectedDate) {
+            shaded = [date mt_monthOfYear] % 2 == 0;
+        }
+        else {
+            NSInteger monthIndex = ([date mt_year] * 12) + [date mt_monthOfYear];
+            shaded = (monthIndex - selectedMonthIndex) % 2 != 0;
+        }
+        if (_dayIsShaded[i] != shaded) {
+            _dayIsShaded[i] = shaded;
+            changed = YES;
+        }
+    }
+    if (changed) [self setNeedsDisplay];
 }
 
 - (void)reloadData
@@ -219,8 +257,8 @@
     CGContextSetShouldAntialias(context, NO);
     CGFloat boxWidth = self.bounds.size.width / (float)MTDateConstantDaysInWeek;
 
-    CGColorRef evenColor = PAD ? [calBorderColorLight() CGColor] : [calSeparatorColor() CGColor];
-    CGColorRef oddColor = [calBackgroundColor() CGColor];
+    CGColorRef shadedColor = PAD ? [calBorderColorLight() CGColor] : [calSeparatorColor() CGColor];
+    CGColorRef plainColor = [calBackgroundColor() CGColor];
 
     for (NSInteger i = 0; i < 7; i++) {
         CGRect grayRect         = CGRectZero;
@@ -228,7 +266,7 @@
         grayRect.origin.x       = floorf(boxWidth * i);
         grayRect.size.height    = floorf(self.bounds.size.height);
         grayRect.size.width     = ceil(boxWidth);
-        CGContextSetFillColorWithColor(context, _dayIsEvenMonth[i] ? evenColor : oddColor);
+        CGContextSetFillColorWithColor(context, _dayIsShaded[i] ? shadedColor : plainColor);
         CGContextFillRect(context, grayRect);
     }
 

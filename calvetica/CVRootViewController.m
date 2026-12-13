@@ -152,6 +152,7 @@ typedef NS_ENUM(NSUInteger, CVRootMonthViewMoveDirection) {
 {
     [super viewDidLayoutSubviews];
     [self layoutRedBarButtons];
+    [self updateMonthShading];
     if (PAD) {
         UITableView *tableView = self.monthTableViewController.tableView;
         CGFloat oldRowHeight = tableView.rowHeight;
@@ -1777,6 +1778,14 @@ shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherG
     self.monthTableViewController.tableView.scrollEnabled = (PAD ||
                                                              PREFS.iPhoneScrollableMonthView ||
                                                              [self usesSplitLayout]);
+    [self updateMonthShading];
+}
+
+// One month fills the iPhone grid, so the selected one should be the plain one.
+// The iPad and split layouts show several months and keep fixed bands.
+- (void)updateMonthShading
+{
+    self.monthTableViewController.highlightsSelectedMonth = (!PAD && ![self usesSplitLayout]);
 }
 
 // Left column: weekday titles, red bar and a month view tall enough to show several months.

@@ -127,6 +127,33 @@
                                   animated:animated];
 }
 
+- (void)setSelectedDate:(NSDate *)selectedDate
+{
+    _selectedDate = selectedDate;
+    [self updateDayShading];
+}
+
+- (void)setHighlightsSelectedMonth:(BOOL)highlightsSelectedMonth
+{
+    if (_highlightsSelectedMonth == highlightsSelectedMonth) return;
+    _highlightsSelectedMonth = highlightsSelectedMonth;
+    [self updateDayShading];
+}
+
+- (void)updateDayShading
+{
+    if (!self.isViewLoaded) return;
+    for (CVWeekTableViewCell *cell in self.tableView.visibleCells) {
+        [self applyDayShadingToCell:cell];
+    }
+}
+
+- (void)applyDayShadingToCell:(CVWeekTableViewCell *)cell
+{
+    cell.selectedDate               = _selectedDate;
+    cell.highlightsSelectedMonth    = _highlightsSelectedMonth;
+}
+
 - (void)scrollToSelectedDay
 {
     [self scrollToRowForDate:_selectedDate animated:YES scrollPosition:UITableViewScrollPositionMiddle];
@@ -279,6 +306,8 @@
 - (void)tableView:(UITableView *)tableView willDisplayCell:(UITableViewCell *)cell forRowAtIndexPath:(NSIndexPath *)indexPath
 {
     CVWeekTableViewCell *c = (CVWeekTableViewCell *)cell;
+    // a cell prepared ahead of time may predate the current selection
+    [self applyDayShadingToCell:c];
     [c redraw];
     c.backgroundColor = patentedClear;
 }

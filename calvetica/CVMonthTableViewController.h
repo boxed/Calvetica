@@ -23,6 +23,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, nullable, weak  )          id<CVMonthTableViewControllerDelegate> delegate;
 @property (nonatomic, strong)          NSDate                                 *startDate;
 @property (nonatomic, strong)          NSDate                                 *selectedDate;
+/// Keep the selected day's month unshaded (see CVWeekTableViewCell).
+@property (nonatomic, assign)          BOOL                                   highlightsSelectedMonth;
 @property (nonatomic, strong)          NSMutableArray                         *loadedCells;
 @property (nonatomic, nullable, weak  ) IBOutlet CVTodayBoxView                         *selectedDayView;
 

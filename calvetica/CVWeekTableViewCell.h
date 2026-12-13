@@ -24,6 +24,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, nullable, weak  )          id<CVWeekTableViewCellDelegate> delegate;
 @property (nonatomic, strong)          NSDate                          *weekStartDate;
 @property (nonatomic, strong)          NSDate                          *selectedDate;
+/// Band the months so that the selected day's month is always a plain one.
+@property (nonatomic, assign)          BOOL                            highlightsSelectedMonth;
 @property (nonatomic, assign)          NSInteger                       mode;
 @property (nonatomic, assign)          NSInteger                       fontSize;
 @property (nonatomic, strong)          CVWeekTableViewCellDrawing      *drawingView;
