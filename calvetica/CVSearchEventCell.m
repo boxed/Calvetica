@@ -29,7 +29,22 @@
     self.event = newEvent;
 	
     _tinyIcon.hidden = YES;
-        
+
+    // update color
+    self.coloredDotView.color = [_event.calendar customColor];
+
+    // update red label
+    self.redSubtitleLabel.text = (_event.isAllDay ?
+                                  [_event.startingDate stringWithWeekdayMonthDayYearMonthAbbreviated:YES] :
+                                  [_event.startingDate stringWithWeekdayMonthDayYearHourMinute]);
+
+    // without a search there is no match to excerpt: just show the title
+    if (searchText.length == 0) {
+        self.foundTextLabel.attributedText = nil;
+        self.foundTextLabel.text = _event.title;
+        return;
+    }
+
     // find which element matched and put it in the title with highlighted text
     NSString *text = nil;
     NSRange titleRange = [_event.title rangeOfString:searchText options:(NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch)];
@@ -83,12 +98,6 @@
     NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:excerpt];
     [attributedString setAttributes:@{ NSForegroundColorAttributeName : patentedRed } range:range];
     self.foundTextLabel.attributedText = attributedString;
-
-    // update color
-    self.coloredDotView.color = [_event.calendar customColor];
-    
-    // update red label
-    self.redSubtitleLabel.text = [_event.startingDate stringWithWeekdayMonthDayYearHourMinute];
 }
 
 

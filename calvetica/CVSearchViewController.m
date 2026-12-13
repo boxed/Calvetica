@@ -12,6 +12,11 @@
 
 
 
+// what the search screen lists before anything is typed
+#define UPCOMING_EVENTS_DAYS    30
+#define UPCOMING_EVENTS_MAX     25
+#define UPCOMING_HEADER_HEIGHT  30.0f
+
 @interface CVSearchViewController ()
 @property (nonatomic, weak  ) IBOutlet UITableView                *tableView;
 @property (nonatomic, weak  ) IBOutlet CVTextField                *searchTextField;
@@ -19,6 +24,8 @@
 @property (nonatomic, weak  ) IBOutlet UIActivityIndicatorView    *activityIndicator;
 @property (nonatomic, copy  )          NSString                   *currentSearchText;
 @property (nonatomic, assign)          CVSearchScopePopoverOption searchScope;
+@property (nonatomic, assign)          BOOL                       showingUpcomingEvents;
+@property (nonatomic, strong)          UILabel                    *messageLabel;
 @end
 
 
@@ -65,6 +72,21 @@
     // Configure search text field for dark mode
     self.searchTextField.textColor = UIColor.labelColor;
     self.searchTextField.backgroundColor = UIColor.secondarySystemBackgroundColor;
+
+    // shown in place of the list when there is nothing to list; near the top, so
+    // the keyboard doesn't cover it
+    UIView *messageView                 = [[UIView alloc] initWithFrame:self.tableView.bounds];
+    self.messageLabel                   = [[UILabel alloc] initWithFrame:CGRectMake(16, 32, messageView.bounds.size.width - 32, 44)];
+    self.messageLabel.autoresizingMask  = UIViewAutoresizingFlexibleWidth;
+    self.messageLabel.textAlignment     = NSTextAlignmentCenter;
+    self.messageLabel.numberOfLines     = 2;
+    self.messageLabel.font              = [UIFont systemFontOfSize:15];
+    self.messageLabel.textColor         = UIColor.secondaryLabelColor;
+    [messageView addSubview:self.messageLabel];
+    self.tableView.backgroundView       = messageView;
+
+    // start with what's coming up instead of a blank page
+    [self showUpcomingEvents];
 }
 
 - (void)viewDidAppear:(BOOL)animated 
@@ -101,8 +123,9 @@
 	// this value will get retained but not copied so it could change before the block start executing
     self.currentSearchText = text;
 	
-	// don't do any search if its an empty string
-    if ([[text stringByReplacingOccurrencesOfString:@" " withString:@""] isEqualToString:@""]) {
+	// with nothing to search for, go back to listing what's coming up
+    if ([self isBlankSearchText:text]) {
+        [self showUpcomingEvents];
         return;
     }
     
@@ -169,12 +192,62 @@
             
             // replace the old data holder array with the one we just generated
             self.results = events;
-            
+            self.showingUpcomingEvents = NO;
+
             [self.tableView reloadData];
-            
+            [self updateMessage];
+
             [self->_activityIndicator stopAnimating];
         }];
     }];
+}
+
+- (BOOL)isBlankSearchText:(NSString *)text
+{
+    return [text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]].length == 0;
+}
+
+// The empty state: the next events from now, soonest first.
+- (void)showUpcomingEvents
+{
+    [MTq def:^{
+        NSDate *now         = [NSDate date];
+        NSArray *events     = [EKEventStore eventsFromDate:now
+                                                    toDate:[now mt_dateDaysAfter:UPCOMING_EVENTS_DAYS]
+                                        forActiveCalendars:YES];
+        events = [events sortedArrayUsingComparator:^NSComparisonResult(EKEvent *e1, EKEvent *e2) {
+            return [e1.startingDate compare:e2.startingDate];
+        }];
+        if (events.count > UPCOMING_EVENTS_MAX) {
+            events = [events subarrayWithRange:NSMakeRange(0, UPCOMING_EVENTS_MAX)];
+        }
+
+        [MTq main:^{
+            // a search was typed while this was loading
+            if (![self isBlankSearchText:self.currentSearchText]) return;
+
+            self.results = [events mutableCopy];
+            self.showingUpcomingEvents = YES;
+
+            [self.tableView reloadData];
+            [self updateMessage];
+
+            [self->_activityIndicator stopAnimating];
+        }];
+    }];
+}
+
+- (void)updateMessage
+{
+    if (self.results.count > 0) {
+        self.messageLabel.text = nil;
+    }
+    else if (self.showingUpcomingEvents) {
+        self.messageLabel.text = NSLocalizedString(@"No upcoming events", @"Search screen, before searching, when the coming weeks are empty");
+    }
+    else {
+        self.messageLabel.text = NSLocalizedString(@"No events found", @"Search screen, when a search has no results");
+    }
 }
 
 
@@ -198,7 +271,7 @@
     EKEvent *event = [_results objectAtIndex:indexPath.row];
     
     cell.delegate = self;
-    [cell setEvent:event searchText:self.currentSearchText];
+    [cell setEvent:event searchText:(self.showingUpcomingEvents ? nil : self.currentSearchText)];
     
     return cell;
 }
@@ -207,6 +280,28 @@
 
 
 #pragma mark - Table View Delegate
+
+- (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section
+{
+    return (self.showingUpcomingEvents && self.results.count > 0) ? UPCOMING_HEADER_HEIGHT : 0;
+}
+
+- (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section
+{
+    if (!(self.showingUpcomingEvents && self.results.count > 0)) return nil;
+
+    UIView *header              = [[UIView alloc] initWithFrame:CGRectMake(0, 0, tableView.bounds.size.width, UPCOMING_HEADER_HEIGHT)];
+    header.backgroundColor      = UIColor.systemBackgroundColor;
+
+    UILabel *label              = [[UILabel alloc] initWithFrame:CGRectInset(header.bounds, 12, 0)];
+    label.autoresizingMask      = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    label.font                  = [UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];
+    label.textColor             = UIColor.secondaryLabelColor;
+    label.text                  = [NSLocalizedString(@"Upcoming", @"Search screen, heading of the events listed before searching") uppercaseString];
+    [header addSubview:label];
+
+    return header;
+}
 
 - (void)tableView:(UITableView *)tableView willDisplayCell:(UITableViewCell *)cell forRowAtIndexPath:(NSIndexPath *)indexPath
 {
