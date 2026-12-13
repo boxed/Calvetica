@@ -35,9 +35,13 @@ static CGFloat const kMinVisibleTitleHeight = 8.0f;
     _squaresView.date = newDate;
     _allDaySquaresView.date = newDate;
     
-    if ([_date mt_isWithinSameDay:[NSDate date]]) {
-        _allDaySquaresView.backgroundColor = calBackgroundColor();
-        _squaresView.backgroundColor = calBackgroundColor();
+    // Set both cases: the XIB's fixed light gray stayed light in dark mode, and a
+    // reused cell kept today's background.
+    BOOL isToday = [_date mt_isWithinSameDay:[NSDate date]];
+    UIColor *gridColor = isToday ? calBackgroundColor() : calSeparatorColor();
+    _allDaySquaresView.backgroundColor = gridColor;
+    _squaresView.backgroundColor = gridColor;
+    if (isToday) {
         _redBarView.alpha = 0.7f;
     }
 }
