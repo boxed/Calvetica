@@ -94,9 +94,12 @@
     }
 
     NSString *excerpt = [NSString stringWithFormat:@"%@%@%@", (startsAtBeginning ? @"" : @"..."), text, (endsAtEnding ? @"" : @"...")];
-    NSRange range = [excerpt rangeOfString:searchText];
+    // match the way the search itself does, or "stand" won't highlight in "Standup"
+    NSRange range = [excerpt rangeOfString:searchText options:(NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch)];
     NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:excerpt];
-    [attributedString setAttributes:@{ NSForegroundColorAttributeName : patentedRed } range:range];
+    if (range.location != NSNotFound) {
+        [attributedString setAttributes:@{ NSForegroundColorAttributeName : patentedRed } range:range];
+    }
     self.foundTextLabel.attributedText = attributedString;
 }
 
