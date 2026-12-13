@@ -323,7 +323,7 @@
 - (NSString *)stringWithRelativeEndTime 
 {
 
-	NSString *hourAndMinute = [self.endingDate mt_stringFromDateWithHourAndMinuteFormat:(PREFS.twentyFourHourFormat ? MTDateHourFormat24Hour : MTDateHourFormat12Hour)];
+	NSString *hourAndMinute = [self.endingDate stringWithHourMinuteAndLowercaseAMPM];
 
     NSMutableString *string = [NSMutableString stringWithString:@"ENDS: "];
 

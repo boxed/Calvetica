@@ -100,20 +100,20 @@
 	return [self mt_stringFromDateWithFormat:(PREFS.twentyFourHourFormat ? @"H:mm" : @"h:mm") localized:NO];
 }
 
-// AM
+// am (lowercase, like every other time in the app)
 - (NSString *)stringWithAMPM 
 {
     if (PREFS.twentyFourHourFormat) {
         return @"";
     }
 
-	return [self mt_stringFromDateWithFormat:@"a" localized:NO];
+	return [[self mt_stringFromDateWithFormat:@"a" localized:NO] lowercaseStringWithLocale:[NSLocale currentLocale]];
 }
 
-// 1:00AM
+// 1:00am (the app shows times one way: lowercase suffix, no space)
 - (NSString *)stringWithHourMinuteAndAMPM 
 {
-	return [self mt_stringFromDateWithFormat:(PREFS.twentyFourHourFormat ? @"H:mm" : @"h:mma") localized:NO];
+	return [self stringWithHourMinuteAndLowercaseAMPM];
 }
 
 // 1:00am

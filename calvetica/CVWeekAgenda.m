@@ -205,7 +205,7 @@
                 }
                 else {
                     cell.AMPMLabel.hidden   = NO;
-                    cell.AMPMLabel.text     = [startDate mt_stringFromDateWithAMPMSymbol];
+                    cell.AMPMLabel.text     = [[startDate mt_stringFromDateWithAMPMSymbol] lowercaseString];
                 }
 
                 if (![startDate mt_isStartOfAnHour]) {
