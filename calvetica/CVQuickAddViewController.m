@@ -136,6 +136,7 @@
 	
     if (!PREFS.twentyFourHourFormat) {
         hourOfDay = [self.startDate mt_hourOfDay] % 12;
+        if (hourOfDay == 0) hourOfDay = 12;
         self.isAM = [self.startDate mt_isInAM];
         [self.ampmButton setTitle:(self.isAM ? @"pm" : @"am") forState:UIControlStateNormal];
     }
@@ -182,7 +183,7 @@
 	
 	// adjust hour if its 12 hour format
 	if (!PREFS.twentyFourHourFormat) {
-		hour = _isAM ? hour : (hour % 12) + 12;
+		hour = (hour % 12) + (_isAM ? 0 : 12);
 	}
 	
 	// create the start date
@@ -217,8 +218,13 @@
 {
 	
 	NSMutableString *string = [NSMutableString string];
-    
-	[string appendString:[self hourStringFromHourDigits]];
+
+    // Until a time is typed, show the time the event will get (12 o'clock on a
+    // 12-hour clock, not "00:00pm"), dimmed to mark it as a default.
+    BOOL nothingTyped = (self.hourDigits.count == 0 && self.minuteDigits.count == 0);
+    _startTimeLabel.alpha = nothingTyped ? 0.55f : 1.0f;
+
+	[string appendString:(nothingTyped && !PREFS.twentyFourHourFormat ? @"12" : [self hourStringFromHourDigits])];
 	[string appendString:@":"];
 	[string appendString:[self minuteStringFromMinuteDigits]];
 	
@@ -434,12 +440,22 @@
     self.moreButton.layer.masksToBounds     = YES;
 
 
-    if (PREFS.twentyFourHourFormat) {
-        self.startTimeLabel.text = @"00:00";
-    } else {
+    if (!PREFS.twentyFourHourFormat) {
         [self.ampmButton setTitle:(self.isAM ? @"pm" : @"am") forState:UIControlStateNormal];
     }
-    
+
+    // Show the default time right away. Working out the start and end it stands
+    // for waits a turn, so a caller's displayDefault can read the start date first.
+    _startTimeLabel.alpha   = 0.55f;
+    _startTimeLabel.text    = (PREFS.twentyFourHourFormat ? @"00:00" : (self.isAM ? @"12:00am" : @"12:00pm"));
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (self.hourDigits.count == 0 && self.minuteDigits.count == 0 && self.startDate) {
+            [self renderEventStartTimeString];
+        }
+    });
+
+    [self startTimeButtonWasHit:nil];
+
     if (self.isDurationMode) {
         [self endTimeButtonWasHit:nil];
     }
@@ -517,25 +533,31 @@
 
 #pragma mark - Actions
 
+// The time being edited is drawn at full strength and the other one is stepped
+// back, in the same foreground color: the darker red used before was close to
+// unreadable on the red background.
+- (void)highlightEndTime:(BOOL)endTimeIsActive
+{
+    UIColor *activeColor    = calThemeForegroundColor();
+    UIColor *inactiveColor  = [calThemeForegroundColor() colorWithAlphaComponent:0.7f];
+
+    self.startLabel.textColor       = endTimeIsActive ? inactiveColor : activeColor;
+    self.startTimeLabel.textColor   = endTimeIsActive ? inactiveColor : activeColor;
+    self.startDayLabel.textColor    = endTimeIsActive ? inactiveColor : activeColor;
+    self.endLabel.textColor         = endTimeIsActive ? activeColor : inactiveColor;
+    self.endTimeLabel.textColor     = endTimeIsActive ? activeColor : inactiveColor;
+    self.endDayLabel.textColor      = endTimeIsActive ? activeColor : inactiveColor;
+}
+
 - (IBAction)startTimeButtonWasHit:(id)sender 
 {
-    self.startLabel.textColor = calBackgroundColor();
-    self.startTimeLabel.textColor = calBackgroundColor();
-    
-    self.endLabel.textColor = patentedDarkerRed;
-    self.endTimeLabel.textColor = patentedDarkerRed;
-    
+    [self highlightEndTime:NO];
     self.durationTablesView.hidden = YES;
 }
 
 - (IBAction)endTimeButtonWasHit:(id)sender 
 {    
-    self.startLabel.textColor = patentedDarkerRed;
-    self.startTimeLabel.textColor = patentedDarkerRed;
-    
-    self.endLabel.textColor = calBackgroundColor();
-    self.endTimeLabel.textColor = calBackgroundColor();
-    
+    [self highlightEndTime:YES];
     self.durationTablesView.hidden = NO;
 }
 
