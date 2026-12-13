@@ -139,10 +139,19 @@
     cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
 
     // Fix custom label subviews in cell content
-    for (UIView *subview in cell.contentView.subviews) {
+    for (UIView *subview in [cell.contentView.subviews copy]) {
         if ([subview isKindOfClass:[UILabel class]]) {
             UILabel *label = (UILabel *)subview;
             label.textColor = UIColor.labelColor;
+        }
+        else if ([subview isKindOfClass:[UISwitch class]]) {
+            // The storyboard pins switches at a fixed x for a 414pt-wide cell, which
+            // clips them on narrower screens and with wider system switches. As the
+            // accessory view, the cell keeps them inside its trailing margin.
+            [subview removeFromSuperview];
+            subview.translatesAutoresizingMaskIntoConstraints = YES;
+            [subview sizeToFit];
+            cell.accessoryView = subview;
         }
     }
 }
