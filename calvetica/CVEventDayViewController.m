@@ -29,6 +29,7 @@ static const NSInteger kNumWeeks  = 6;
 static const CGFloat kWeekColW    = 40;   // week-number column width
 static const CGFloat kSidePad     = 12;
 static const CGFloat kYearMonthGap = 10;
+static const CGFloat kMaxStretch  = 1.6;  // how far the layout may grow to fill a taller page
 
 
 @implementation CVEventDayViewController
@@ -212,6 +213,14 @@ static const CGFloat kYearMonthGap = 10;
     CGFloat H = self.view.bounds.size.height;
     if (W <= 0 || H <= 0) return;
 
+    // The jump-to-date sheet is sized to this view's preferred height, but the event
+    // editor gives it a taller page. Grow the month buttons and week rows into the
+    // extra room (up to a point) instead of leaving the lower half of the page empty.
+    CGFloat stretch         = MAX(1.0, MIN(kMaxStretch, H / [[self class] preferredContentHeight]));
+    CGFloat topAreaH        = round(kTopAreaH * stretch);
+    CGFloat weekdayGap      = round(kWeekdayGap * stretch);
+    CGFloat dayRowH         = round(kDayRowH * stretch);
+
     // Year column: wide enough to show a full four-digit year (with headroom for Dynamic Type),
     // but a sensible fraction of the overall width.
     CGFloat yearColW = MIN(120, MAX(88, W * 0.22));
@@ -219,14 +228,14 @@ static const CGFloat kYearMonthGap = 10;
     self.scrollView.frame = self.view.bounds;
 
     // Year table (the "input" for the year)
-    self.yearTableView.frame = CGRectMake(kSidePad, kTopPad, yearColW, kTopAreaH);
+    self.yearTableView.frame = CGRectMake(kSidePad, kTopPad, yearColW, topAreaH);
 
     // Month buttons fill the rest of the top row
     CGFloat monthX = kSidePad + yearColW + kYearMonthGap;
     CGFloat monthW = W - monthX - kSidePad;
-    self.monthButtonsContainer.frame = CGRectMake(monthX, kTopPad, monthW, kTopAreaH);
+    self.monthButtonsContainer.frame = CGRectMake(monthX, kTopPad, monthW, topAreaH);
     CGFloat mbW = monthW / 4.0;
-    CGFloat mbH = kTopAreaH / 3.0;
+    CGFloat mbH = topAreaH / 3.0;
     for (int i = 1; i <= 12; i++) {
         UIView *monthButton = [self.monthButtonsContainer viewWithTag:i];
         int col = (i - 1) % 4;
@@ -238,7 +247,7 @@ static const CGFloat kYearMonthGap = 10;
     }
 
     // Weekday title bar spans the full width
-    CGFloat weekdayY = kTopPad + kTopAreaH + kWeekdayGap;
+    CGFloat weekdayY = kTopPad + topAreaH + weekdayGap;
     self.weekdayLabelContainer.frame = CGRectMake(0, weekdayY, W, kWeekdayBarH);
     CGFloat dayColW = (W - kWeekColW) / 7.0;
     for (UIView *sub in self.weekdayLabelContainer.subviews) {
@@ -253,7 +262,7 @@ static const CGFloat kYearMonthGap = 10;
 
     // Calendar grid (fixed comfortable row height, six weeks)
     CGFloat gridY = weekdayY + kWeekdayBarH + kGridGap;
-    CGFloat gridH = kNumWeeks * kDayRowH;
+    CGFloat gridH = kNumWeeks * dayRowH;
     UIView *grid = self.dayButtonsContainer.superview;
     grid.frame = CGRectMake(0, gridY, W, gridH);
     self.weekButtonsContainer.frame = CGRectMake(0, 0, kWeekColW, gridH);
@@ -264,8 +273,8 @@ static const CGFloat kYearMonthGap = 10;
     for (int i = 0; i < (int)self.dayButtons.count; i++) {
         CVJumpToDayButton *b = self.dayButtons[i];
         CGFloat x = round((i % 7) * dayW);
-        CGFloat y = round((i / 7) * kDayRowH);
-        b.frame = CGRectMake(x, y, round(dayW), round(kDayRowH));
+        CGFloat y = round((i / 7) * dayRowH);
+        b.frame = CGRectMake(x, y, round(dayW), round(dayRowH));
         b.label.frame = b.bounds;
         b.label.textAlignment = NSTextAlignmentCenter;
     }
@@ -273,7 +282,7 @@ static const CGFloat kYearMonthGap = 10;
     // Week-number buttons (1 x 6)
     for (int i = 0; i < (int)self.weekButtons.count; i++) {
         CVJumpToDayButton *b = self.weekButtons[i];
-        b.frame = CGRectMake(0, round(i * kDayRowH), kWeekColW, round(kDayRowH));
+        b.frame = CGRectMake(0, round(i * dayRowH), kWeekColW, round(dayRowH));
         b.label.frame = b.bounds;
         b.label.textAlignment = NSTextAlignmentCenter;
     }
