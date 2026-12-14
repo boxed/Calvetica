@@ -8,6 +8,8 @@
 
 #import <UserNotifications/UserNotifications.h>
 
+@class CVRootViewController;
+
 NS_ASSUME_NONNULL_BEGIN
 
 
@@ -29,6 +31,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)scheduleRefreshTimer;
 
 + (nullable UIWindow *)mainWindow;
+/// The main window's root view controller, when it is the CVRootViewController.
++ (nullable CVRootViewController *)rootViewController;
 + (BOOL)hasNotch;
 
 // Applies the user's chosen theme (Auto/Light/Dark) to every open window.

@@ -126,7 +126,7 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
             [CVNativeAlertView showWithTitle:title message:message soundName:soundName cancelButtonTitle:cancelTitle cancelButtonBlock:nil otherButtonTitle:otherTitle otherButtonBlock:^(void) {
 
                 // show the snooze dialogue for this event
-                CVRootViewController *rvc = (CVRootViewController *)[CVAppDelegate mainWindow].rootViewController;
+                CVRootViewController *rvc = [CVAppDelegate rootViewController];
                 [rvc showSnoozeDialogForEvent:event];
 
             }];
@@ -155,7 +155,7 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
                 if ([event hasIdentifier:identifier]) {
 
                     // show the snooze dialogue for this event
-                    CVRootViewController *rvc = (CVRootViewController *)[CVAppDelegate mainWindow].rootViewController;
+                    CVRootViewController *rvc = [CVAppDelegate rootViewController];
                     [rvc showSnoozeDialogForEvent:event];
 
                     break;
@@ -414,6 +414,12 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
         if (!fallback) fallback = window;
     }
     return fallback;
+}
+
++ (CVRootViewController *)rootViewController
+{
+    UIViewController *root = [self mainWindow].rootViewController;
+    return [root isKindOfClass:[CVRootViewController class]] ? (CVRootViewController *)root : nil;
 }
 
 + (void)applyThemeStyle

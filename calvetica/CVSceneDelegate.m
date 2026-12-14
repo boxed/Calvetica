@@ -24,9 +24,15 @@
                                                object:nil];
 }
 
+- (CVRootViewController *)rootViewController
+{
+    UIViewController *root = self.window.rootViewController;
+    return [root isKindOfClass:[CVRootViewController class]] ? (CVRootViewController *)root : nil;
+}
+
 - (void)significantTimeChanged:(NSNotification *)notification
 {
-    CVRootViewController *rvc = (CVRootViewController *)self.window.rootViewController;
+    CVRootViewController *rvc = [self rootViewController];
     if (rvc && ![rvc.todaysDate mt_isWithinSameDay:[NSDate date]]) {
         rvc.todaysDate = [NSDate date];
         rvc.selectedDate = [NSDate date];
@@ -38,7 +44,7 @@
 {
     CVAppDelegate *appDelegate = (CVAppDelegate *)[UIApplication sharedApplication].delegate;
 
-    CVRootViewController *rvc = (CVRootViewController *)self.window.rootViewController;
+    CVRootViewController *rvc = [self rootViewController];
     if (rvc) {
         // check whether it's a new day, if so update the month buttons to reflect today
         if (![rvc.todaysDate mt_isWithinSameDay:[NSDate date]]) {
@@ -94,7 +100,7 @@
             date = [NSDate mt_dateFromISOString:dateString];
         }
 
-        CVRootViewController *rootViewController = (CVRootViewController *)self.window.rootViewController;
+        CVRootViewController *rootViewController = [self rootViewController];
         [rootViewController showQuickAddWithTitle:title date:date];
     }
 }
