@@ -17,7 +17,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (UIColor *)colorUnarchivedFromData:(NSData *)data;
 
-- (NSString *)stringValue;
+/// "r,g,b,a", or nil for a color without RGB values (a pattern color).
+- (nullable NSString *)stringValue;
 
 + (UIColor *)colorFromString:(NSString *)string;
 

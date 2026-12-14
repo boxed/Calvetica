@@ -22,8 +22,12 @@
 
 - (NSString *)stringValue
 {
-	const CGFloat *components = CGColorGetComponents(self.CGColor);
-	return [NSString stringWithFormat:@"%f,%f,%f,%f", components[0], components[1], components[2], components[3]];
+	// Not CGColorGetComponents: a gray color has two components, not four, and a
+	// pattern color none. getRed:green:blue:alpha: converts gray, and fails only
+	// for colors without RGB values, which have no string form.
+	CGFloat r, g, b, a;
+	if (![self getRed:&r green:&g blue:&b alpha:&a]) return nil;
+	return [NSString stringWithFormat:@"%f,%f,%f,%f", r, g, b, a];
 }
 
 + (UIColor *)colorFromString:(NSString *)string
