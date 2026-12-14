@@ -194,7 +194,7 @@
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    CVCalendarItemCellModel *model = self.cellModelArray[indexPath.row];
+    CVCalendarItemCellModel *model = [self cellModelAtIndex:indexPath.row];
     EKCalendarItem *calendarItem = model.calendarItem;
 
     // Always set dayText (empty string for non-first rows) to ensure column alignment
@@ -273,13 +273,13 @@
         return cell;
     }
 
-    return nil;
+    return [self placeholderCellForTableView:tableView];
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath
 {
     CGFloat scale = CVFontScale();
-    CVCalendarItemCellModel *model = self.cellModelArray[indexPath.row];
+    CVCalendarItemCellModel *model = [self cellModelAtIndex:indexPath.row];
     EKCalendarItem *calendarItem = model.calendarItem;
 
     if (calendarItem.isReminder) {
@@ -291,7 +291,7 @@
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    CVCalendarItemCellModel *model = self.cellModelArray[indexPath.row];
+    CVCalendarItemCellModel *model = [self cellModelAtIndex:indexPath.row];
     EKCalendarItem *calendarItem = model.calendarItem;
     if (calendarItem.isReminder) {
         EKReminder *reminder = (EKReminder *)model.calendarItem;

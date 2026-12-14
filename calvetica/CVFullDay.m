@@ -342,7 +342,7 @@ static CGFloat const kAllDayBarHeight = 26.0f;
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath 
 {  
-    CVCalendarItemCellModel *model = [self.cellModelArray objectAtIndex:indexPath.row];
+    CVCalendarItemCellModel *model = [self cellModelAtIndex:indexPath.row];
 
     if (!model.calendarItem.isReminder) {
         CVEventCell *cell   = [CVEventCell cellForTableView:tableView];
@@ -424,7 +424,7 @@ static CGFloat const kAllDayBarHeight = 26.0f;
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath
 {
     CGFloat scale = CVFontScale();
-    CVCalendarItemCellModel *model = [self.cellModelArray objectAtIndex:indexPath.row];
+    CVCalendarItemCellModel *model = [self cellModelAtIndex:indexPath.row];
     if (model.calendarItem.isReminder) {
         return CVRootTableViewReminderRowHeight * scale;
     }
@@ -433,7 +433,7 @@ static CGFloat const kAllDayBarHeight = 26.0f;
 
 - (void)tableView:(UITableView *)tableView willDisplayCell:(UITableViewCell *)cell forRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    CVCalendarItemCellModel *model = [self.cellModelArray objectAtIndex:indexPath.row];
+    CVCalendarItemCellModel *model = [self cellModelAtIndex:indexPath.row];
 
     if (!model.calendarItem.isReminder) {
         [(CVEventCell *)cell drawDurationBarAnimated:NO];

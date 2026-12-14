@@ -18,6 +18,14 @@ static NSInteger const CVRootTableViewOverlayTag = 0xA11DA7;
 
 @interface CVRootTableViewController ()
 @property (nonatomic, strong) NSMutableArray<CVCalendarItemCellModel *> *cellModelArray;
+
+/// The model at `index`, or nil past the end. The table can ask about a row from
+/// counts it took before the list was replaced (a reload is still on its way), and
+/// indexing the list directly would then throw.
+- (nullable id)cellModelAtIndex:(NSInteger)index;
+/// A blank cell, for a row without a model: returning nil from
+/// tableView:cellForRowAtIndexPath: is fatal.
+- (UITableViewCell *)placeholderCellForTableView:(UITableView *)tableView;
 @end
 
 NS_ASSUME_NONNULL_END

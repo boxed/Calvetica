@@ -144,7 +144,7 @@
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath 
 {
-    CVCalendarItemCellModel *model = self.cellModelArray[indexPath.row];
+    CVCalendarItemCellModel *model = [self cellModelAtIndex:indexPath.row];
 
     if (!model.isNull) {
         EKCalendarItem *calendarItem = model.calendarItem;
@@ -238,7 +238,7 @@
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath
 {
     CGFloat scale = CVFontScale();
-    CVCalendarItemCellModel *model = self.cellModelArray[indexPath.row];
+    CVCalendarItemCellModel *model = [self cellModelAtIndex:indexPath.row];
     if (!model.isNull) {
         EKCalendarItem *calendarItem = model.calendarItem;
         if (calendarItem.isReminder) {

@@ -202,14 +202,14 @@
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section 
 {
-    NSArray *calendarItems = [self.cellModelArray objectAtIndex:section];
+    NSArray *calendarItems = [self cellModelAtIndex:section];
     return [calendarItems count];
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath 
 {
-    NSArray *models                 = self.cellModelArray[indexPath.section];
-    CVCalendarItemCellModel *model  = models[indexPath.row];
+    NSArray *models                 = [self cellModelAtIndex:indexPath.section];
+    CVCalendarItemCellModel *model  = (indexPath.row < (NSInteger)models.count ? models[indexPath.row] : nil);
     EKCalendarItem *calendarItem    = model.calendarItem;
 
     if (calendarItem.isEvent) {
@@ -285,13 +285,13 @@
         return cell;
     }
 
-    return nil;
+    return [self placeholderCellForTableView:tableView];
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    NSArray *models                 = self.cellModelArray[indexPath.section];
-    CVCalendarItemCellModel *model  = models[indexPath.row];
+    NSArray *models                 = [self cellModelAtIndex:indexPath.section];
+    CVCalendarItemCellModel *model  = (indexPath.row < (NSInteger)models.count ? models[indexPath.row] : nil);
     EKCalendarItem *calendarItem    = model.calendarItem;
 
     CGFloat scale = CVFontScale();
@@ -303,8 +303,8 @@
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    NSArray *models                 = self.cellModelArray[indexPath.section];
-    CVCalendarItemCellModel *model  = models[indexPath.row];
+    NSArray *models                 = [self cellModelAtIndex:indexPath.section];
+    CVCalendarItemCellModel *model  = (indexPath.row < (NSInteger)models.count ? models[indexPath.row] : nil);
     EKCalendarItem *calendarItem    = model.calendarItem;
     if (calendarItem.isReminder) {
         EKReminder *reminder = (EKReminder *)model.calendarItem;

@@ -109,7 +109,7 @@
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    CVCalendarItemCellModel *model = self.cellModelArray[indexPath.row];
+    CVCalendarItemCellModel *model = [self cellModelAtIndex:indexPath.row];
     if (!model.isNull) {
         if (model.calendarItem.isReminder) {
             EKReminder *reminder = (EKReminder *)model.calendarItem;
@@ -162,6 +162,26 @@
 - (void)calendarItemCell:(UITableViewCell *)cell tappedDeleteForItem:(EKCalendarItem *)calendarItem
 {
     [self.delegate rootTableViewController:self tappedDeleteOnCell:cell calendarItem:calendarItem];
+}
+
+#pragma mark - Models
+
+- (id)cellModelAtIndex:(NSInteger)index
+{
+    NSArray *models = self.cellModelArray;
+    return (index >= 0 && index < (NSInteger)models.count) ? models[index] : nil;
+}
+
+- (UITableViewCell *)placeholderCellForTableView:(UITableView *)tableView
+{
+    static NSString *const identifier = @"CVPlaceholderCell";
+    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:identifier];
+    if (!cell) {
+        cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:identifier];
+        cell.selectionStyle  = UITableViewCellSelectionStyleNone;
+        cell.backgroundColor = [UIColor clearColor];
+    }
+    return cell;
 }
 
 @end

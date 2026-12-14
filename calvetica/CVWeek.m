@@ -205,7 +205,7 @@
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath 
 {
-    CVCalendarItemCellModel *model = self.cellModelArray[indexPath.row];
+    CVCalendarItemCellModel *model = [self cellModelAtIndex:indexPath.row];
 
 	if ([model isKindOfClass:[CVCalendarItemCellModel class]] && model.calendarItem) {
 
@@ -225,12 +225,12 @@
         return cell;
 	}
 
-    return nil;
+    return [self placeholderCellForTableView:tableView];
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    CVCalendarItemCellModel *model = [self.cellModelArray objectAtIndex:indexPath.row];
+    CVCalendarItemCellModel *model = [self cellModelAtIndex:indexPath.row];
 
     CGFloat fontScale = CVFontScale();
 
@@ -243,7 +243,7 @@
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    CVCalendarItemCellModel *model = [self.cellModelArray objectAtIndex:indexPath.row];
+    CVCalendarItemCellModel *model = [self cellModelAtIndex:indexPath.row];
 	if ([model isKindOfClass:[NSDate class]]) {
         NSDate *date = (NSDate *)model;
         [self.delegate rootTableViewController:self didScrollToDay:date];
@@ -251,7 +251,7 @@
 	}
     else {
         [tableView deselectRowAtIndexPath:indexPath animated:YES];
-        CVCalendarItemCellModel *model = self.cellModelArray[indexPath.row];
+        CVCalendarItemCellModel *model = [self cellModelAtIndex:indexPath.row];
         if (model.calendarItem.isReminder) {
             EKReminder *reminder = (EKReminder *)model.calendarItem;
             reminder.completed = !reminder.completed;
