@@ -84,10 +84,14 @@ static NSArray *__allReminders = nil;
 
     NSPredicate *predicate = [[EKEventStore sharedStore] predicateForRemindersInCalendars:calendars];
     [self fetchRemindersMatchingPredicate:predicate completion:^(NSArray *reminders) {
-        [lock lock];
-        __allReminders = [reminders copy];
-        [lock unlock];
-        if (completion) completion(reminders);
+        // EventKit calls back on a queue of its own, and the completions update views
+        // and view state: hand the result over on the main queue, like a cached one.
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [lock lock];
+            __allReminders = [reminders copy];
+            [lock unlock];
+            if (completion) completion(reminders);
+        });
     }];
     return NO;
 }
