@@ -19,12 +19,13 @@
 
 - (void)cv_setHidden:(BOOL)hide
 {
-    NSMutableArray *hiddenCalendarIdentifiers = [PREFS.hiddenEventCalendarIdentifiers mutableCopy];
+    // nil for some calendars, and collections throw on nil
+    NSString *identifier = self.calendarExternalIdentifier;
+    if (!identifier) return;
+    NSMutableArray *hiddenCalendarIdentifiers = [PREFS.hiddenEventCalendarIdentifiers mutableCopy] ?: [NSMutableArray array];
+    [hiddenCalendarIdentifiers removeObject:identifier];
     if (hide) {
-        [hiddenCalendarIdentifiers addObject:self.calendarExternalIdentifier];
-    }
-    else {
-        [hiddenCalendarIdentifiers removeObject:self.calendarExternalIdentifier];
+        [hiddenCalendarIdentifiers addObject:identifier];
     }
     PREFS.hiddenEventCalendarIdentifiers = [hiddenCalendarIdentifiers copy];
 }
@@ -40,9 +41,12 @@
 
 - (void)setCustomColor:(UIColor *)color
 {
-    NSMutableDictionary *calendarsDict              = [PREFS.customCalendarColors mutableCopy];
-    calendarsDict[self.calendarExternalIdentifier]  = [color stringValue];
-    PREFS.customCalendarColors                      = [calendarsDict copy];
+    // nil for some calendars, and collections throw on a nil key
+    NSString *identifier = self.calendarExternalIdentifier;
+    if (!identifier) return;
+    NSMutableDictionary *calendarsDict  = [PREFS.customCalendarColors mutableCopy] ?: [NSMutableDictionary dictionary];
+    calendarsDict[identifier]           = [color stringValue];
+    PREFS.customCalendarColors          = [calendarsDict copy];
 }
 
 
