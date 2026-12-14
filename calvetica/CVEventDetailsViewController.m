@@ -655,8 +655,9 @@
 - (void)calendarPicker:(CVCalendarPickerTableViewController *)calendarPicker didPickCalendar:(EKCalendar *)calendar 
 {
     if (calendar.source.sourceType == EKSourceTypeExchange && self.event.calendar.source.sourceType != EKSourceTypeExchange) {
-        if (self.event.alarms) {
-            self.event.alarms = @[[self.event.alarms firstObject]];
+        // Exchange takes one alarm. alarms can be an empty array, not only nil.
+        if (self.event.alarms.count > 1) {
+            self.event.alarms = @[self.event.alarms.firstObject];
         }
         if (self.event.isAllDay) {
             [self.allDayAlarmPicker configureAlarmButtons];
