@@ -799,8 +799,10 @@ typedef NS_ENUM(NSUInteger, CVRootMonthViewMoveDirection) {
 	if (calendarItem.isEvent) {
         EKEvent *eventToDelete = (EKEvent *)calendarItem;
 
-        [self.rootTableViewController removeCalendarItem:calendarItem];
+        // Only once the delete is confirmed: a repeating event asks first, and a
+        // cancelled delete would leave the list one model short of the table.
         [eventToDelete removeThenDoActionBlock:^(void) {
+            [self.rootTableViewController removeCalendarItem:calendarItem];
             if (![eventToDelete.startDate mt_isStartOfAnHour] ||
                 calendarItem.mys_isAllDay ||
                 self.rootTableMode != CVRootTableViewModeFull)
