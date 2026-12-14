@@ -59,6 +59,7 @@
                     objc_setAssociatedObject(self, key, @(value), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
                 };
             }
+                break;
 
             case MYSTypeTypeChar:
             {

@@ -201,6 +201,7 @@
                     }
                 };
             }
+                break;
 
             case MYSTypeTypeChar:
             {
