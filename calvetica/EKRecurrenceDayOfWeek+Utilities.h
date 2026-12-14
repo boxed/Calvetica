@@ -18,6 +18,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 // Returns array array of weekday symbols.
 + (NSArray *)weekdaySymbols;
+/// "first Monday", "Tuesday": the day (and week) in words.
+- (NSString *)cv_naturalDescription;
 
 @end
 

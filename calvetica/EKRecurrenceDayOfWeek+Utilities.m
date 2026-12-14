@@ -15,7 +15,9 @@ static NSArray *daySymbols;
 
 #pragma mark - Methods
 
-- (NSString *)description 
+// Not -description: EventKit implements that on EKRecurrenceDayOfWeek itself, and
+// a category method of the same name would replace it for EventKit too.
+- (NSString *)cv_naturalDescription
 {
     NSMutableString *dayOfWeekString = [[NSMutableString alloc] init];
     
@@ -36,7 +38,11 @@ static NSArray *daySymbols;
         [dayOfWeekString appendFormat:@"%@ ", weekNumberString];
     }
     
-    [dayOfWeekString appendFormat:@"%@", [[EKRecurrenceDayOfWeek weekdaySymbols] objectAtIndex:self.dayOfTheWeek - 1]];
+    NSArray *symbols = [EKRecurrenceDayOfWeek weekdaySymbols];
+    NSInteger index  = self.dayOfTheWeek - 1;
+    if (index >= 0 && index < (NSInteger)symbols.count) {
+        [dayOfWeekString appendString:symbols[index]];
+    }
     return dayOfWeekString;
 }
 

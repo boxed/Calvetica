@@ -127,9 +127,9 @@
         
         for (int i = 0; i < self.daysOfTheWeek.count; i++) {
             if (i == self.daysOfTheWeek.count - 1) {
-                [daysOfTheWeek appendString:[[self.daysOfTheWeek objectAtIndex:i] description]];
+                [daysOfTheWeek appendString:[[self.daysOfTheWeek objectAtIndex:i] cv_naturalDescription]];
             } else {
-                [daysOfTheWeek appendFormat:@"%@, ", [self.daysOfTheWeek objectAtIndex:i]];
+                [daysOfTheWeek appendFormat:@"%@, ", [[self.daysOfTheWeek objectAtIndex:i] cv_naturalDescription]];
             }
         }
     }
