@@ -697,7 +697,13 @@ typedef NS_ENUM(NSUInteger, CVRootMonthViewMoveDirection) {
             EKReminder *reminder    = (EKReminder *)calendarItem;
             reminder.completed      = !reminder.completed;
             [reminder saveWithError:nil];
-            [self.rootTableView reloadRowsAtIndexPaths:@[ip] withRowAnimation:UITableViewRowAnimationNone];
+            // nil when the cell is no longer in the table
+            if (ip) {
+                [self.rootTableView reloadRowsAtIndexPaths:@[ip] withRowAnimation:UITableViewRowAnimationNone];
+            }
+            else {
+                [self.rootTableView reloadData];
+            }
         }
     }
 
