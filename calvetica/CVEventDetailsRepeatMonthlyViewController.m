@@ -102,8 +102,9 @@
     if (self.repeatOnButton.currentState == 0) {
         // 4 is the last week. The iCal equivalent for this is -1. weekNumbersArray (set in comboBox) indexes start at 0
         // add 1 to get correct week.
-        _weekNumber =(_weekNumber == 4 ? -1 : _weekNumber + 1);
-        recDaysOfTheWeek = @[[EKRecurrenceDayOfWeek dayOfWeek:_dayOfWeek + 1 weekNumber:_weekNumber]];
+        // A local: this runs on every change, and _weekNumber has to stay an index.
+        NSInteger weekNumber = (_weekNumber == 4 ? -1 : _weekNumber + 1);
+        recDaysOfTheWeek = @[[EKRecurrenceDayOfWeek dayOfWeek:_dayOfWeek + 1 weekNumber:weekNumber]];
     } else if (self.repeatOnButton.currentState == 1) {
         recDaysOfTheMonth = self.daysOfTheMonth;
     }
