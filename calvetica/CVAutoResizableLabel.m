@@ -6,6 +6,7 @@
 //
 
 #import "CVAutoResizableLabel.h"
+#import "NSString+Utilities.h"
 
 
 
@@ -79,7 +80,7 @@
 {
     CGSize sizeThatFits = CGSizeMake(self.minimumWidth, self.minimumHeight);
 
-    CGSize textSize = [self.text sizeWithFont:self.font];
+    CGSize textSize = [self.text cv_sizeWithFont:self.font];
     CGFloat availableTextWidth = sizeThatFits.width - (_padding.width * 2);
     CGFloat availableTextHeight = sizeThatFits.height - (_padding.height * 2);
     

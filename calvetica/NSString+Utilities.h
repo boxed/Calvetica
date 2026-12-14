@@ -14,6 +14,12 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSInteger)linesOfWordWrapTextWithFont:(UIFont *)font constraintWidth:(CGFloat)width;
 - (CGFloat)totalHeightOfWordWrapTextWithFont:(UIFont *)font constraintWidth:(CGFloat)width;
 
+/// One line's size in `font`, rounded up to whole points like the old -sizeWithFont:.
+- (CGSize)cv_sizeWithFont:(UIFont *)font;
+/// Draws into the current context like the old -drawInRect:withFont:lineBreakMode:,
+/// but in an explicit color (the old call used the context's fill color).
+- (void)cv_drawInRect:(CGRect)rect font:(UIFont *)font color:(UIColor *)color lineBreakMode:(NSLineBreakMode)lineBreakMode;
+
 @end
 
 NS_ASSUME_NONNULL_END

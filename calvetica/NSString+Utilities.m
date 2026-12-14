@@ -22,16 +22,31 @@
 
 - (NSInteger)linesOfWordWrapTextWithFont:(UIFont *)font constraintWidth:(CGFloat)width 
 {
-    CGSize size = [self sizeWithFont:font];
+    CGSize size = [self cv_sizeWithFont:font];
     return ceil(size.width / width);
 }
 
 - (CGFloat)totalHeightOfWordWrapTextWithFont:(UIFont *)font constraintWidth:(CGFloat)width 
 {
-    CGSize size = [self sizeWithFont:font];
+    CGSize size = [self cv_sizeWithFont:font];
     NSInteger lines = ceil(size.width / width);
     
     return (size.height * lines);
+}
+
+- (CGSize)cv_sizeWithFont:(UIFont *)font
+{
+    CGSize size = [self sizeWithAttributes:@{ NSFontAttributeName : font }];
+    return CGSizeMake(ceil(size.width), ceil(size.height));
+}
+
+- (void)cv_drawInRect:(CGRect)rect font:(UIFont *)font color:(UIColor *)color lineBreakMode:(NSLineBreakMode)lineBreakMode
+{
+    NSMutableParagraphStyle *style = [NSMutableParagraphStyle new];
+    style.lineBreakMode = lineBreakMode;
+    [self drawInRect:rect withAttributes:@{ NSFontAttributeName            : font,
+                                            NSForegroundColorAttributeName : color,
+                                            NSParagraphStyleAttributeName  : style }];
 }
 
 @end

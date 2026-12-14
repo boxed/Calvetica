@@ -6,6 +6,7 @@
 //
 
 #import "CVAllDayEventSquaresView.h"
+#import "NSString+Utilities.h"
 #import "CVCalendarItemShape.h"
 #import "UIColor+Calvetica.h"
 #import "colors.h"
@@ -152,12 +153,8 @@
         
         // event text
         // event text color
-        if([calendarColor shouldUseLightText]) {
-            CGContextSetFillColorWithColor(context, [[UIColor whiteColor] CGColor]);
-        }
-        else {
-            CGContextSetFillColorWithColor(context, [[UIColor blackColor] CGColor]);
-        }
+        UIColor *textColor = ([calendarColor shouldUseLightText] ? [UIColor whiteColor] : [UIColor blackColor]);
+        CGContextSetFillColorWithColor(context, [textColor CGColor]);
         
         CGRect textFrame = boxFrame;
         textFrame.origin.x += 3.0f;
@@ -173,7 +170,7 @@
 //        }
         
         NSString *title = [e.calendarItem mys_title];
-        [title drawInRect:textFrame withFont:[UIFont systemFontOfSize:9.0f * CVGridFontScale()]];
+        [title cv_drawInRect:textFrame font:[UIFont systemFontOfSize:9.0f * CVGridFontScale()] color:textColor lineBreakMode:NSLineBreakByWordWrapping];
     }
 }
 

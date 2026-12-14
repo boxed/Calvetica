@@ -6,6 +6,7 @@
 //
 
 #import "CVLandscapeWeekView.h"
+#import "NSString+Utilities.h"
 #import "CVEventSquaresView.h"
 #import "CVCalendarItemShape.h"
 #import "UIColor+Calvetica.h"
@@ -214,12 +215,8 @@
         
         
         // event text color
-        if([calendarColor shouldUseLightText]) {
-            CGContextSetFillColorWithColor(context, [[UIColor whiteColor] CGColor]);
-        }
-        else {
-            CGContextSetFillColorWithColor(context, [[UIColor blackColor] CGColor]);
-        }
+        UIColor *textColor = ([calendarColor shouldUseLightText] ? [UIColor whiteColor] : [UIColor blackColor]);
+        CGContextSetFillColorWithColor(context, [textColor CGColor]);
         
         // side-by-side events are narrow, so spend less of their width on padding
         CGFloat textInset = (e.overlaps > 1 ? 2.0f : 3.0f);
@@ -240,7 +237,7 @@
         NSString *title = [e.calendarItem mys_title];
         CGContextSaveGState(context);
         CGContextClipToRect(context, boxFrame);
-        [title drawInRect:textFrame withFont:[UIFont systemFontOfSize:9.0f * CVGridFontScale()]];
+        [title cv_drawInRect:textFrame font:[UIFont systemFontOfSize:9.0f * CVGridFontScale()] color:textColor lineBreakMode:NSLineBreakByWordWrapping];
         CGContextRestoreGState(context);
     }
 }

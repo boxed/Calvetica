@@ -7,6 +7,7 @@
 //
 
 #import "CVWeekTableViewCellDrawing.h"
+#import "NSString+Utilities.h"
 #import "CVCalendarItemShape.h"
 #import "UIColor+Calvetica.h"
 #import "UIColor+Compare.h"
@@ -553,12 +554,8 @@
         CVContextFillRoundedRect(context, boxFrame, 6.0f);
         
         // event text color
-        if([calendarColor shouldUseLightText]) {
-            CGContextSetFillColorWithColor(context, [[UIColor whiteColor] CGColor]);
-        }
-        else {
-            CGContextSetFillColorWithColor(context, [[UIColor blackColor] CGColor]);
-        }
+        UIColor *barTextColor = ([calendarColor shouldUseLightText] ? [UIColor whiteColor] : [UIColor blackColor]);
+        CGContextSetFillColorWithColor(context, [barTextColor CGColor]);
 
         CGRect textFrame = boxFrame;
         textFrame.origin.x += 5.0f * fontScale;
@@ -595,12 +592,12 @@
                     timeColor = [UIColor colorWithWhite:0.0 alpha:0.5];
                 }
                 CGContextSetFillColorWithColor(context, [timeColor CGColor]);
-                [timeString drawInRect:timeFrame withFont:timeFont lineBreakMode:NSLineBreakByClipping];
+                [timeString cv_drawInRect:timeFrame font:timeFont color:timeColor lineBreakMode:NSLineBreakByClipping];
             }
         }
 
 		NSString *title = [e.calendarItem mys_title];
-        [title drawInRect:textFrame withFont:[UIFont systemFontOfSize:eventFontSize] lineBreakMode:NSLineBreakByTruncatingTail];
+        [title cv_drawInRect:textFrame font:[UIFont systemFontOfSize:eventFontSize] color:barTextColor lineBreakMode:NSLineBreakByTruncatingTail];
 
         for (NSUInteger day = 0; day < 7; day++) {
             if (e.days[day] == 1) {
@@ -662,7 +659,7 @@
                 NSUInteger eventsLeftToday = totalEventsPerDay[day] - eventsDrawnPerDay[day];
                 if (eventsLeftToday > 0) {
                     NSString *title = [NSString stringWithFormat:@"%lu more...", (unsigned long)eventsLeftToday];
-                    [title drawInRect:textFrame withFont:[UIFont systemFontOfSize:eventFontSize]];
+                    [title cv_drawInRect:textFrame font:[UIFont systemFontOfSize:eventFontSize] color:calTextColor() lineBreakMode:NSLineBreakByWordWrapping];
                 }
                 
                 fullDays[day] = 1;
@@ -736,14 +733,14 @@
 
                     UIColor *timeColor = [UIColor colorWithRed:0.6 green:0.6 blue:0.6 alpha:0.8];
                     CGContextSetFillColorWithColor(context, [timeColor CGColor]);
-                    [timeString drawInRect:timeFrame withFont:timeFont lineBreakMode:NSLineBreakByClipping];
+                    [timeString cv_drawInRect:timeFrame font:timeFont color:timeColor lineBreakMode:NSLineBreakByClipping];
 
                     // Restore text color for title
                     CGContextSetFillColorWithColor(context, [calTextColor() CGColor]);
                 }
             }
 
-            [title drawInRect:textFrame withFont:[UIFont systemFontOfSize:eventFontSize] lineBreakMode:NSLineBreakByTruncatingTail];
+            [title cv_drawInRect:textFrame font:[UIFont systemFontOfSize:eventFontSize] color:calTextColor() lineBreakMode:NSLineBreakByTruncatingTail];
 
             CGRect textRect = [title boundingRectWithSize:CGSizeMake(textFrame.size.width, 1000)
                                                   options:0

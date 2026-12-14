@@ -7,13 +7,14 @@
 //
 
 #import "UILabel+Utilities.h"
+#import "NSString+Utilities.h"
 
 
 @implementation UILabel (Utilities)
 
 - (CGSize)sizeOfTextInLabel 
 {
-    CGSize s = [self.text sizeWithFont:self.font];
+    CGSize s = [self.text cv_sizeWithFont:self.font];
     if (s.width > self.frame.size.width) {
         s.width = self.frame.size.width;
     }
@@ -25,13 +26,13 @@
 
 - (NSInteger)linesOfWordWrapTextInLabelWithConstraintWidth:(CGFloat)width 
 {
-    CGSize size = [self.text sizeWithFont:self.font];
+    CGSize size = [self.text cv_sizeWithFont:self.font];
     return floorf(size.width / width);
 }
 
 - (CGFloat)totalHeightOfWordWrapTextInLabelWithConstraintWidth:(CGFloat)width 
 {
-    CGSize size = [self.text sizeWithFont:self.font];
+    CGSize size = [self.text cv_sizeWithFont:self.font];
     NSInteger lines = floorf(size.width / width);
     return (size.height * lines);
 }
