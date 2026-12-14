@@ -166,14 +166,33 @@ static CGFloat const kAllDayBarHeight = 26.0f;
         }
         
         // sort the data holders so that all day events are first, then events that started
-        // previously, then events that start today
+        // previously, then events that start today. Empty hour slots sort by their hour
+        // among the timed events. The order has to be consistent: a continued event has
+        // no date, and comparing a nil date answers "same" whatever the other one is.
+        NSInteger (^rank)(CVCalendarItemCellModel *) = ^NSInteger(CVCalendarItemCellModel *model) {
+            if (model.isAllDay) return 0;
+            if (!model.date) return 1;
+            return 2;
+        };
         [tempArray sortUsingComparator:^NSComparisonResult(CVCalendarItemCellModel *model1,
                                                            CVCalendarItemCellModel *model2)
          {
-             if (!model1.calendarItem || model2.calendarItem) {
-                 return [model1.date compare:model2.date];
+             NSInteger rank1 = rank(model1);
+             NSInteger rank2 = rank(model2);
+             if (rank1 != rank2) {
+                 return rank1 < rank2 ? NSOrderedAscending : NSOrderedDescending;
              }
-             return [model1.calendarItem compareWithCalendarItem:model2.calendarItem];
+             if (rank1 == 2) {
+                 NSComparisonResult byDate = [model1.date compare:model2.date];
+                 if (byDate != NSOrderedSame) return byDate;
+             }
+             if (model1.calendarItem && model2.calendarItem) {
+                 return [model1.calendarItem compareWithCalendarItem:model2.calendarItem];
+             }
+             // an empty slot goes after an event at the same hour
+             if (model1.calendarItem) return NSOrderedAscending;
+             if (model2.calendarItem) return NSOrderedDescending;
+             return NSOrderedSame;
          }];
 
         // update the table with our new event or cell
