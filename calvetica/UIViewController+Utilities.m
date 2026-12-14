@@ -9,20 +9,21 @@
 #import "UIViewController+Utilities.h"
 
 
-@implementation UIViewController (UIViewController)
-
-- (CGRect)fullScreenRectBasedOnOrientation 
+UIInterfaceOrientation CVInterfaceOrientationForView(UIView *view)
 {
-    UIInterfaceOrientation o = self.interfaceOrientation;
-    CGRect r = [[UIScreen mainScreen] bounds];
-    if (o == UIInterfaceOrientationPortrait || o == UIInterfaceOrientationPortraitUpsideDown) {
-        return r;
-    } else {
-        CGFloat temp = r.size.width;
-        r.size.width = r.size.height;
-        r.size.height = temp;
-        return r;
+    UIWindowScene *scene = view.window.windowScene;
+    if (!scene) {
+        for (UIScene *candidate in [UIApplication sharedApplication].connectedScenes) {
+            if (![candidate isKindOfClass:[UIWindowScene class]]) continue;
+            scene = (UIWindowScene *)candidate;
+            if (candidate.activationState == UISceneActivationStateForegroundActive) break;
+        }
     }
+    return scene ? scene.interfaceOrientation : UIInterfaceOrientationUnknown;
 }
 
-@end
+BOOL CVInterfaceOrientationIsPortraitForView(UIView *view)
+{
+    UIInterfaceOrientation orientation = CVInterfaceOrientationForView(view);
+    return orientation == UIInterfaceOrientationUnknown || UIInterfaceOrientationIsPortrait(orientation);
+}

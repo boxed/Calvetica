@@ -7,6 +7,7 @@
 //
 
 #import "CVWeekTableViewCell.h"
+#import "UIViewController+Utilities.h"
 #import "CVWeekTableViewCellDrawing.h"
 #import "CVCalendarItemShape.h"
 #import "CVRootViewController.h"
@@ -165,9 +166,8 @@
     if (PAD) {
         BOOL mac = IS_MAC;
         CGFloat scale = CVGridFontScale();
-        UIInterfaceOrientation orientation = self.window.rootViewController.interfaceOrientation;
         CGFloat fontSize;
-        if (orientation == UIInterfaceOrientationPortrait || orientation == UIInterfaceOrientationPortraitUpsideDown) {
+        if (CVInterfaceOrientationIsPortraitForView(self)) {
             fontSize = (mac ? MAC_MONTH_VIEW_FONT_SIZE_PORTRAIT : IPAD_MONTH_VIEW_FONT_SIZE_PORTRAIT) * scale;
         }
         else {

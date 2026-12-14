@@ -7,6 +7,7 @@
 //
 
 #import "CVRootViewController.h"
+#import "UIViewController+Utilities.h"
 #import "CVFullDay.h"
 #import "CVWeekAgenda.h"
 #import "CVWeek.h"
@@ -1941,8 +1942,7 @@ shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherG
     CGFloat safeAreaTop = self.view.window.safeAreaInsets.top;
     for (int i = 0; i < 7; i++) {
         UILabel *l = (UILabel *)[self.weekdayTitleBar viewWithTag:WEEKDAY_TITLES_OFFSET + i];
-        BOOL abbr = (self.interfaceOrientation == UIInterfaceOrientationPortrait ||
-                     self.interfaceOrientation == UIInterfaceOrientationPortraitUpsideDown);
+        BOOL abbr = CVInterfaceOrientationIsPortraitForView(self.view);
         NSString *weekDayAbbr = [[NSDate stringWithWeekDayAbbreviated:abbr forWeekdayIndex:i+1] uppercaseString];
         l.text = weekDayAbbr;
         if ([CVAppDelegate hasNotch] && safeAreaTop > 20) {
