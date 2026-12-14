@@ -199,10 +199,10 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
 
     // immediately set the icon badge, notifs are set below
     if (badgeOrAlerts == CVLocalNotificationTypeBadge || badgeOrAlerts == CVLocalNotificationTypeBadgeAndAlerts) {
-        app.applicationIconBadgeNumber = [[[NSDate date] mt_startOfCurrentDay] mt_dayOfMonth];
+        [center setBadgeCount:[[[NSDate date] mt_startOfCurrentDay] mt_dayOfMonth] withCompletionHandler:nil];
     }
     if (badgeOrAlerts == CVLocalNotificationTypeNone || badgeOrAlerts == CVLocalNotificationTypeAlerts) {
-        app.applicationIconBadgeNumber = 0;
+        [center setBadgeCount:0 withCompletionHandler:nil];
 
         // remove badge notifs immediately so that if the app is killed the
         // badge won't keep updating
