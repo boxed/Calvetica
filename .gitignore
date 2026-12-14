@@ -11,8 +11,13 @@ build/
 !default.perspectivev3
 *.xcworkspace
 !default.xcworkspace
+!calvetica.xcworkspace
 xcuserdata
 profile
 *.moved-aside
 DerivedData
 .idea/
+
+# local scratch: builds, screenshots, scripts
+tmp/
+tmp-shots/
