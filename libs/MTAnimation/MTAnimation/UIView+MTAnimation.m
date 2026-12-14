@@ -749,7 +749,15 @@ static const char startUserInteractionEnabledKey;
                     completion:(MTAnimationCompletionBlock)completion
 {
 #if IS_IOS
-    UIView *window = [[UIApplication sharedApplication] keyWindow];
+    // UIApplication's keyWindow is deprecated: ask the scenes, preferring the active one.
+    UIView *window = nil;
+    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
+        if (![scene isKindOfClass:[UIWindowScene class]]) continue;
+        UIWindow *keyWindow = ((UIWindowScene *)scene).keyWindow;
+        if (!keyWindow) continue;
+        window = keyWindow;
+        if (scene.activationState == UISceneActivationStateForegroundActive) break;
+    }
 #else
     id window = [[NSApplication sharedApplication] keyWindow].contentView;
 #endif
