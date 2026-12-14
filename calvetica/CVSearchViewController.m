@@ -129,10 +129,13 @@
         return;
     }
     
-    [MTq def:^{
-        // pause to see if the user is done typing
-        [NSThread sleepForTimeInterval:0.5];
-        
+    // Wait to see if the user is done typing. A delayed dispatch, not a sleep: MTq def
+    // runs on the calling thread, so sleeping there froze the keyboard on every
+    // keystroke, and no newer keystroke could arrive to cancel the search.
+    __weak typeof(self) weakSelf = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        typeof(self) self = weakSelf;
+        if (!self) return;
         if (![self.currentSearchText isEqualToString:text]) {
             return;
         }
@@ -199,7 +202,7 @@
 
             [self->_activityIndicator stopAnimating];
         }];
-    }];
+    });
 }
 
 - (BOOL)isBlankSearchText:(NSString *)text
