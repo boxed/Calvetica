@@ -40,15 +40,17 @@
     NSMethodSignature *signature            = blockDescription.blockSignature;
     NSAssert(signature, @"The block you pass in must be capable of extracting a signature");
 
-    // generate type character array
-    NSInteger numberOfArguments = [signature numberOfArguments];
-    NSInteger numberOfChars     = numberOfArguments + 3;
-    char *types = malloc(sizeof(char) * numberOfChars);
+    // Generate the method's type string: return type, self, _cmd, then the
+    // arguments. The block's own arguments are (block, self, arguments...), so
+    // its first two are covered by the "@:" already. The string must end in a
+    // NUL: the runtime copies it with strdup.
+    NSInteger numberOfArguments = MAX(0, (NSInteger)[signature numberOfArguments] - 2);
+    char *types = calloc(3 + numberOfArguments + 1, sizeof(char));
     types[0] = [signature methodReturnType][0];
     types[1] = '@';
     types[2] = ':';
     for (NSInteger i = 0; i < numberOfArguments; i++) {
-        types[i + 3] = [signature getArgumentTypeAtIndex:i][0];
+        types[i + 3] = [signature getArgumentTypeAtIndex:i + 2][0];
     }
     _types = types;
 }
