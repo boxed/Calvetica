@@ -56,7 +56,9 @@
         
         self.targetView = view;
         self.items = itemsToSelect;
-        self.selectedItem = [self.items objectAtIndex:selItem];
+        // an out of range index (a value a picker can't show) selects the first item
+        NSInteger index = (selItem >= 0 && selItem < (NSInteger)itemsToSelect.count) ? selItem : 0;
+        self.selectedItem = [self.items objectAtIndex:index];
     }
     return self;
 }
