@@ -527,8 +527,8 @@
             NSArray *partsArray = [attendeesDetails componentsSeparatedByString:@"email = "]; 
             if ([partsArray count] > 1) {
                 NSString *secondHalf = [partsArray objectAtIndex:1];
-                NSInteger loc = [secondHalf rangeOfString:@";"].location;
-                if (loc > 0) {
+                NSUInteger loc = [secondHalf rangeOfString:@";"].location;
+                if (loc != NSNotFound && loc > 0) {
                     attendeeEmail = [secondHalf substringToIndex:loc];
                 }
             }
@@ -627,8 +627,8 @@
             NSArray *partsArray = [attendeesDetails componentsSeparatedByString:@"email = "]; 
             if ([partsArray count] > 1) {
                 NSString *secondHalf = [partsArray objectAtIndex:1];
-                NSInteger loc = [secondHalf rangeOfString:@";"].location;
-                if (loc > 0) {
+                NSUInteger loc = [secondHalf rangeOfString:@";"].location;
+                if (loc != NSNotFound && loc > 0) {
                     attendeeEmail = [secondHalf substringToIndex:loc];
                     
                 }
