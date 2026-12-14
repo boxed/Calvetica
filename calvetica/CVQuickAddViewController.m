@@ -401,8 +401,8 @@
         self.calendarItem.title = _titleTextField.text;
     }
     
-    if (!more && self.calendarItem.calendar.isHidden) {
-        self.calendarItem.calendar.hidden = NO;
+    if (!more && self.calendarItem.calendar.cv_isHidden) {
+        self.calendarItem.calendar.cv_hidden = NO;
     }
     
     if (more) {

@@ -66,10 +66,10 @@
     if (self.modified) {
         for (CVCalendarCellModel *holder in self.cellDataHolderArray) {
             if (holder.isSelected) {
-                holder.calendar.hidden = NO;
+                holder.calendar.cv_hidden = NO;
             }
             else {
-                holder.calendar.hidden = YES;
+                holder.calendar.cv_hidden = YES;
             }
         }
     }
@@ -102,7 +102,7 @@
     for (EKCalendar *cal in calendars) {
         CVCalendarCellModel *holder = [[CVCalendarCellModel alloc] init];
         holder.calendar = cal;
-        if (!cal.isHidden) {
+        if (!cal.cv_isHidden) {
             holder.isSelected = YES;
         }
         else {

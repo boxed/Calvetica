@@ -12,7 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 
 @interface EKCalendar (Settings)
-@property (nonatomic, assign, getter=isHidden) BOOL    hidden;
+@property (nonatomic, assign, getter=cv_isHidden, setter=cv_setHidden:) BOOL cv_hidden;
 @property (nonatomic, strong                 ) UIColor *customColor;
 @end
 

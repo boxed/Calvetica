@@ -12,12 +12,12 @@
 
 @implementation EKCalendar (Settings)
 
-- (BOOL)isHidden
+- (BOOL)cv_isHidden
 {
     return [PREFS.hiddenEventCalendarIdentifiers containsObject:self.calendarExternalIdentifier];
 }
 
-- (void)setHidden:(BOOL)hide
+- (void)cv_setHidden:(BOOL)hide
 {
     NSMutableArray *hiddenCalendarIdentifiers = [PREFS.hiddenEventCalendarIdentifiers mutableCopy];
     if (hide) {

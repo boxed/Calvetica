@@ -215,8 +215,8 @@
 - (void)saveButtonWasTapped:(id)sender 
 {
     // if the selected calendar is hidden show it
-    if (self.event.calendar.isHidden) {
-        self.event.calendar.hidden = NO;
+    if (self.event.calendar.cv_isHidden) {
+        self.event.calendar.cv_hidden = NO;
     }
 	[self.event saveThenDoActionBlock:^(void) {
 		[self.delegate eventViewController:self didFinishWithResult:CVEventResultSaved];
