@@ -80,11 +80,7 @@
 	}
 
 	// select end date in table view
-    NSInteger row   = [[_endDate mt_startOfCurrentDay] mt_daysSinceDate:[_startDate mt_startOfCurrentDay]];
-    NSIndexPath *ip = [NSIndexPath indexPathForRow:row inSection:0];
-    [_endDateTableView selectRowAtIndexPath:ip
-                                   animated:YES
-                             scrollPosition:UITableViewScrollPositionMiddle];
+    [self selectEndDateRow];
 
 	self.militaryTime	= _militaryTime;
 	self.startDate		= _startDate;
@@ -337,7 +333,20 @@
         }
 	}
 
+    [self selectEndDateRow];
+}
+
+// The row for the end date's day. The list only holds two years: an event that ends
+// later, or before it starts, has no row, and scrolling to one that doesn't exist throws.
+- (void)selectEndDateRow
+{
     NSInteger row = [[_endDate mt_startOfCurrentDay] mt_daysSinceDate:[_startDate mt_startOfCurrentDay]];
+    NSInteger rows = [_endDateTableView numberOfRowsInSection:0];
+    if (row < 0 || row >= rows) {
+        NSIndexPath *selected = _endDateTableView.indexPathForSelectedRow;
+        if (selected) [_endDateTableView deselectRowAtIndexPath:selected animated:NO];
+        return;
+    }
     NSIndexPath *ip = [NSIndexPath indexPathForRow:row inSection:0];
     [_endDateTableView selectRowAtIndexPath:ip
                                    animated:YES
