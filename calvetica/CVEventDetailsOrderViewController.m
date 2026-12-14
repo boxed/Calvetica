@@ -260,7 +260,8 @@
 
         // check that each item in the saved array is in the standard array
         // if not remove it from the saved array
-        for (NSDictionary *dict in savedArray) {
+        // over a copy: removing from the array being enumerated throws
+        for (NSDictionary *dict in [savedArray copy]) {
             if (![self isAEventDetailBlock:dict]) {
                 [savedArray removeObject:dict];
             }
