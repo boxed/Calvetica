@@ -10,13 +10,10 @@
 #import <Contacts/Contacts.h>
 
 
-@implementation CVEventDetailsLocationViewController {
-    MKPinAnnotationView *_mapPin;
-}
+@implementation CVEventDetailsLocationViewController
 
 - (void)dealloc
 {
-    [_mapPin removeObserver:self forKeyPath:@"selected"];
     _mapView.delegate = nil;
 }
 
@@ -173,15 +170,14 @@
         return nil;
     }
     
-    _mapPin = [[MKPinAnnotationView alloc] initWithAnnotation:annotation reuseIdentifier:annotation.title];
-    _mapPin.pinColor = MKPinAnnotationColorRed;
-    _mapPin.animatesDrop = YES;
-    _mapPin.canShowCallout = YES;
-    _mapPin.enabled = YES;
-    _mapPin.rightCalloutAccessoryView = [UIButton buttonWithType:UIButtonTypeDetailDisclosure];
-    [_mapPin addObserver:self forKeyPath:@"selected" options:NSKeyValueObservingOptionNew context:@"GMAP_ANNOTATION_SELECTED"];
-	
-	return _mapPin;
+    MKPinAnnotationView *mapPin = [[MKPinAnnotationView alloc] initWithAnnotation:annotation reuseIdentifier:annotation.title];
+    mapPin.pinColor = MKPinAnnotationColorRed;
+    mapPin.animatesDrop = YES;
+    mapPin.canShowCallout = YES;
+    mapPin.enabled = YES;
+    mapPin.rightCalloutAccessoryView = [UIButton buttonWithType:UIButtonTypeDetailDisclosure];
+
+	return mapPin;
 }
 
 - (void)mapView:(MKMapView *)mapView didUpdateUserLocation:(MKUserLocation *)userLocation 
@@ -192,23 +188,17 @@
     }
 }
 
-- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
+// Zoom in on a pin when it's selected. This was KVO on each pin's "selected", which
+// only ever unregistered from the last pin made: an earlier one the map still held
+// would message this controller after it was gone.
+- (void)mapView:(MKMapView *)mapView didSelectAnnotationView:(MKAnnotationView *)view
 {
-	NSString *action = (__bridge NSString*)context;
-	
-	// We only want to zoom to location when the annotation is actaully selected. This will trigger also for when it's deselected
-	if([[change valueForKey:@"new"] intValue] == 1 && [action isEqualToString:@"GMAP_ANNOTATION_SELECTED"]) 
-	{
-		if([((MKAnnotationView*) object).annotation isKindOfClass:[MKPointAnnotation class]])
-		{
-			MKPointAnnotation *place = ((MKAnnotationView*) object).annotation;
-			
-			// Zoom into the location
-            MKCoordinateSpan span = MKCoordinateSpanMake(0.2f, 0.2f);
-            MKCoordinateRegion region = MKCoordinateRegionMake(place.coordinate, span);
-			[_mapView setRegion:region animated:TRUE];
-		}
-	}
+    if ([view.annotation isKindOfClass:[MKPointAnnotation class]]) {
+        MKPointAnnotation *place = (MKPointAnnotation *)view.annotation;
+        MKCoordinateSpan span = MKCoordinateSpanMake(0.2f, 0.2f);
+        MKCoordinateRegion region = MKCoordinateRegionMake(place.coordinate, span);
+        [mapView setRegion:region animated:YES];
+    }
 }
 
 - (void)mapView:(MKMapView *)mapView annotationView:(MKAnnotationView *)view calloutAccessoryControlTapped:(UIControl *)control 
