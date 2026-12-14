@@ -2184,7 +2184,15 @@ shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherG
 
 - (void)updateInboxBadge
 {
-    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+    // A serial queue of its own: EKEventStore's sharedStore keeps one store per queue
+    // label, and every thread of a global queue shares its label, so overlapping
+    // badge jobs there would use one store from several threads at once.
+    static dispatch_queue_t badgeQueue;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        badgeQueue = dispatch_queue_create("com.westaydesign.calvetica.inbox-badge", DISPATCH_QUEUE_SERIAL);
+    });
+    dispatch_async(badgeQueue, ^{
         NSInteger count = 0;
         if ([EKEventStore isPermissionGranted]) {
             // This queue has a store of its own, and the refresh timer only ever
