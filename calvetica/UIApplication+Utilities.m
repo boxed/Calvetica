@@ -17,11 +17,16 @@
 
 - (CVViewController *)topmostSystemPresentedViewController 
 {
-    CVViewController *topmost = (CVViewController *)[CVAppDelegate mainWindow].rootViewController;
-    
-    // climb down the presented view controller chain until we get the top most presented view controller
-    while (topmost.presentedViewController) {
-        topmost = (CVViewController *)topmost.presentedViewController;
+    // Climb the presented view controller chain, keeping the last CVViewController:
+    // the callers present and dismiss page modals, which only CVViewController can do,
+    // and the chain can also hold UIKit's own controllers (navigation, mail, alerts).
+    CVViewController *topmost = nil;
+    UIViewController *controller = [CVAppDelegate mainWindow].rootViewController;
+    while (controller) {
+        if ([controller isKindOfClass:[CVViewController class]]) {
+            topmost = (CVViewController *)controller;
+        }
+        controller = controller.presentedViewController;
     }
     return topmost;
 }

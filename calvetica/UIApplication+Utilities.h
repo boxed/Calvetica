@@ -19,7 +19,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (void)showBezelWithTitle:(NSString *)title;
 
-- (CVViewController *)topmostSystemPresentedViewController;
+- (nullable CVViewController *)topmostSystemPresentedViewController;
 
 @end
 
