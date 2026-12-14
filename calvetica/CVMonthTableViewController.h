@@ -35,7 +35,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)scrollToRowForDate:(NSDate *)date animated:(BOOL)animated scrollPosition:(UITableViewScrollPosition)position;
 - (void)scrollToRow:(NSInteger)row animated:(BOOL)animated;
 - (void)scrollToSelectedDay;
-- (NSInteger)rowInMiddleOfVisibleRegion;
 - (void)reframeRedSelectedDaySquareAnimated:(BOOL)animated;
 - (void)ensureSelectedDayVisible;
 - (void)updateRowHeight;

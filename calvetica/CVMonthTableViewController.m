@@ -173,14 +173,6 @@
     }
 }
 
-- (NSInteger)rowInMiddleOfVisibleRegion 
-{
-    NSArray *visibleCells = [self.tableView visibleCells];
-    CVWeekTableViewCell *cell = [visibleCells objectAtIndex:round(visibleCells.count / 2.0)];
-    NSIndexPath *path = [self.tableView indexPathForCell:cell];
-    return path.row;
-}
-
 - (void)reframeRedSelectedDaySquareAnimated:(BOOL)animated
 {
     if (!_selectedDate) return;
