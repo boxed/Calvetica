@@ -20,7 +20,8 @@ NS_ASSUME_NONNULL_BEGIN
 /// "r,g,b,a", or nil for a color without RGB values (a pattern color).
 - (nullable NSString *)stringValue;
 
-+ (UIColor *)colorFromString:(NSString *)string;
+/// nil unless the string holds four comma separated values.
++ (nullable UIColor *)colorFromString:(nullable NSString *)string;
 
 @end
 

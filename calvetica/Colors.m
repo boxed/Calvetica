@@ -7,10 +7,7 @@
 
 UIColor* calThemeColor(void) {
     NSString *string = PREFS.themeColorString;
-    if (string.length) {
-        return [UIColor colorFromString:string];
-    }
-    return patentedDefaultRed;
+    return [UIColor colorFromString:string] ?: patentedDefaultRed;
 }
 
 UIColor* calThemeColorDark(void) {

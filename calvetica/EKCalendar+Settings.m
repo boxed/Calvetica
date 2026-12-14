@@ -33,8 +33,9 @@
 - (UIColor *)customColor
 {
     NSString *colorString = PREFS.customCalendarColors[self.calendarExternalIdentifier];
-    if (colorString) {
-        return [UIColor colorFromString:colorString];
+    UIColor *custom = [UIColor colorFromString:colorString];
+    if (custom) {
+        return custom;
     }
     return [UIColor colorWithCGColor:self.CGColor];
 }

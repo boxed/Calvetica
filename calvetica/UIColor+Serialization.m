@@ -32,7 +32,9 @@
 
 + (UIColor *)colorFromString:(NSString *)string
 {
+	// settings sync between devices and versions: anything malformed gives nil
 	NSArray *components = [string componentsSeparatedByString:@","];
+	if (components.count < 4) return nil;
 	CGFloat r = [[components objectAtIndex:0] floatValue];
 	CGFloat g = [[components objectAtIndex:1] floatValue];
 	CGFloat b = [[components objectAtIndex:2] floatValue];
