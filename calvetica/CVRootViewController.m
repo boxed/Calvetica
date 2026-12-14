@@ -213,13 +213,9 @@ typedef NS_ENUM(NSUInteger, CVRootMonthViewMoveDirection) {
     [self updateInboxBadge];
 
     if (![EKEventStore isCalendarPermissionGranted] || ![EKEventStore isReminderPermissionGranted]) {
-        [[EKEventStore permissionStore] requestFullAccessToEventsWithCompletion:^(BOOL eventGranted, NSError *error) {
-            [[EKEventStore permissionStore] requestFullAccessToRemindersWithCompletion:^(BOOL reminderGranted, NSError *error) {
-                [MTq main:^{
-                    [EKEventStore setPermissionGranted:eventGranted];
-                    [self rebuildPermissionPromptIfNeeded];
-                }];
-            }];
+        [self requestCalendarAccessWithCompletion:^(BOOL eventGranted) {
+            [EKEventStore setPermissionGranted:eventGranted];
+            [self rebuildPermissionPromptIfNeeded];
         }];
     }
 
@@ -1568,15 +1564,29 @@ shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherG
         return;
     }
 
-    [[EKEventStore permissionStore] requestFullAccessToEventsWithCompletion:^(BOOL eventGranted, NSError *error) {
-        [[EKEventStore permissionStore] requestFullAccessToRemindersWithCompletion:^(BOOL reminderGranted, NSError *error) {
-            [MTq main:^{
-                [EKEventStore setPermissionGranted:eventGranted];
-                if ([EKEventStore isCalendarPermissionGranted] && [EKEventStore isReminderPermissionGranted]) {
-                    [self rebuildPermissionPromptIfNeeded];
-                } else {
-                    [self notifyOfNeededPermission];
-                }
+    [self requestCalendarAccessWithCompletion:^(BOOL eventGranted) {
+        [EKEventStore setPermissionGranted:eventGranted];
+        if ([EKEventStore isCalendarPermissionGranted] && [EKEventStore isReminderPermissionGranted]) {
+            [self rebuildPermissionPromptIfNeeded];
+        } else {
+            [self notifyOfNeededPermission];
+        }
+    }];
+}
+
+// Asks for events, then reminders, both on the main queue's store. EventKit calls
+// back on a queue of its own, and sharedStore keeps a store per queue: asking for
+// reminders from the callback would make (and leave behind) another store there.
+// The completion runs on the main queue.
+- (void)requestCalendarAccessWithCompletion:(void (^)(BOOL eventGranted))completion
+{
+    EKEventStore *store = [EKEventStore permissionStore];
+    [store requestFullAccessToEventsWithCompletion:^(BOOL eventGranted, NSError *eventError) {
+        [MTq main:^{
+            [store requestFullAccessToRemindersWithCompletion:^(BOOL reminderGranted, NSError *reminderError) {
+                [MTq main:^{
+                    completion(eventGranted);
+                }];
             }];
         }];
     }];
