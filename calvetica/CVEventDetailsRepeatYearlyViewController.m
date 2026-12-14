@@ -74,8 +74,9 @@
         return [[EKRecurrenceRule alloc] initRecurrenceWithFrequency:EKRecurrenceFrequencyYearly interval:[self.repeatTimesLabel.text intValue] end:end];
     } else {
         // 5 is the last week. The iCal equivalent for this is -1.
-        _weekNumber = _weekNumber == 5 ? -1 : _weekNumber;
-        EKRecurrenceDayOfWeek *dayOfWeekRec = [EKRecurrenceDayOfWeek dayOfWeek:_dayOfWeekIndex + 1 weekNumber:_weekNumber];
+        // A local: this runs on every change, and _weekNumber has to stay an index.
+        NSInteger weekNumber = (_weekNumber == 5 ? -1 : _weekNumber);
+        EKRecurrenceDayOfWeek *dayOfWeekRec = [EKRecurrenceDayOfWeek dayOfWeek:_dayOfWeekIndex + 1 weekNumber:weekNumber];
         return [[EKRecurrenceRule alloc] initRecurrenceWithFrequency:EKRecurrenceFrequencyYearly interval:[self.repeatTimesLabel.text intValue] daysOfTheWeek:@[dayOfWeekRec] daysOfTheMonth:nil monthsOfTheYear:@[@(_monthIndex + 1)] weeksOfTheYear:nil daysOfTheYear:nil setPositions:nil end:end];
     }
 }
