@@ -239,7 +239,12 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
     // using this queue will make sure two of these dont run at the same time
     [MTq file:^{
         // if the application becomes active, just forget setting alarms until the next time it goes inactive
-        if (app.applicationState == UIApplicationStateActive) return;
+        if (app.applicationState == UIApplicationStateActive) {
+            // still end the task: left running, it blocks every later call until it expires
+            [app endBackgroundTask:self->_setLocalNotifsBackgroundTask];
+            self->_setLocalNotifsBackgroundTask = UIBackgroundTaskInvalid;
+            return;
+        }
 
         /**** START TIMING ****/
         NSDate *methodStart = [NSDate date];
