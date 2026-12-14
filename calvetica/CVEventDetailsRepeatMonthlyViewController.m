@@ -222,10 +222,14 @@
     
     // 4 is the LAST_WEEK. The iCal equivalent for this is -1. Changes to 4 for the weekNumberButtonLabel to be set below.
     // 1 is subtracted for the correct object in the array to be selected.
-    if (_weekNumber == 0) {
-        _weekNumber = 1; // insure that no there will be no out of range index
+    // Rules made elsewhere can use any of -53...53: anything from the end of the month
+    // counts as the last week, anything past the fourth as the fourth.
+    if (_weekNumber < 0) {
+        _weekNumber = 4;
     }
-    _weekNumber = (_weekNumber == -1 ? 4 : _weekNumber - 1);
+    else {
+        _weekNumber = MIN(MAX(_weekNumber, 1), 4) - 1;
+    }
 
     self.weekNumberButtonLabel.text = [self.weekNumbersArray objectAtIndex:_weekNumber];
     
