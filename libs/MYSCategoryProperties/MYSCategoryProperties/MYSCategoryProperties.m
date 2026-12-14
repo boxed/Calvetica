@@ -17,6 +17,10 @@
     MYSClass *mysClass = [[MYSClass alloc] initWithClass:klass];
     for (MYSProperty *property in mysClass.properties) {
         if (!property.isDynamic) continue;
+        // The list holds every property of the class, the system's own too: only
+        // back the ones our categories declare, or a framework property of a type
+        // we can't store would throw here.
+        if (![property.name hasPrefix:@"mys_"]) continue;
 
         id getterBlock = nil;
         id setterBlock = nil;
