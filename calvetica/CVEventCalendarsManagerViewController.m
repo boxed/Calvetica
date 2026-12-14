@@ -61,6 +61,17 @@
 
 #pragma mark - Table view data source
 
+// The source's calendars in a fixed order. They come as a set, and every method here
+// looks a row up again: unordered, a row could name one calendar when drawn and
+// another when deleted or edited.
+- (NSArray<EKCalendar *> *)calendarsForSource:(EKSource *)source
+{
+    NSSortDescriptor *byTitle = [NSSortDescriptor sortDescriptorWithKey:@"title" ascending:YES
+                                                               selector:@selector(localizedStandardCompare:)];
+    NSSortDescriptor *byIdentifier = [NSSortDescriptor sortDescriptorWithKey:@"calendarIdentifier" ascending:YES];
+    return [[source calendarsForEntityType:EKEntityTypeEvent] sortedArrayUsingDescriptors:@[byTitle, byIdentifier]];
+}
+
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView
 {
     return _calendarSources.count;
@@ -80,7 +91,7 @@
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
     EKSource *source            = [_calendarSources objectAtIndex:indexPath.section];
-    NSArray *calendars          = [[source calendarsForEntityType:EKEntityTypeEvent] allObjects];
+    NSArray *calendars          = [self calendarsForSource:source];
 
     UITableViewCell *cell       = [tableView dequeueReusableCellWithIdentifier:@"CalendarCell"];
     cell.imageView.image        = self.clearImage;
@@ -149,7 +160,7 @@
 - (UITableViewCellEditingStyle)tableView:(UITableView *)tableView editingStyleForRowAtIndexPath:(NSIndexPath *)indexPath
 {
 	EKSource *source = [_calendarSources objectAtIndex:indexPath.section];
-	NSArray *calendars = [[source calendarsForEntityType:EKEntityTypeEvent] allObjects];
+	NSArray *calendars = [self calendarsForSource:source];
 
     if (indexPath.row == calendars.count) {
         return UITableViewCellEditingStyleInsert;
@@ -162,7 +173,7 @@
 {
     if (editingStyle == UITableViewCellEditingStyleDelete) {
         EKSource *source        = [_calendarSources objectAtIndex:indexPath.section];
-        NSArray *calendars      = [[source calendarsForEntityType:EKEntityTypeEvent] allObjects];
+        NSArray *calendars      = [self calendarsForSource:source];
         EKCalendar *calendar    = [calendars objectAtIndex:indexPath.row];
 		if ([calendar removeWithError:nil]) {
             [tableView beginUpdates];
@@ -187,7 +198,7 @@
 		[self.tableView deselectRowAtIndexPath:indexPath animated:YES];
 
 		EKSource *source = [_calendarSources objectAtIndex:indexPath.section];
-		NSArray *calendars = [[source calendarsForEntityType:EKEntityTypeEvent] allObjects];
+		NSArray *calendars = [self calendarsForSource:source];
 
 		if (indexPath.row != calendars.count)
 			detailsView.calendar = [calendars objectAtIndex:indexPath.row];
