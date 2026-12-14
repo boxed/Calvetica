@@ -1,0 +1,14 @@
+PODS:
+  - MYSRuntime (0.0.3)
+
+DEPENDENCIES:
+  - MYSRuntime (from `libs/MYSRuntime`)
+
+EXTERNAL SOURCES:
+  MYSRuntime:
+    :path: libs/MYSRuntime
+
+SPEC CHECKSUMS:
+  MYSRuntime: 396ece2c94b535571357812a8511e08757ebc1b9
+
+COCOAPODS: 0.33.1

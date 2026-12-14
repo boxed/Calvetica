@@ -1,0 +1,14 @@
+PODS:
+  - MTGeometry (0.0.3)
+
+DEPENDENCIES:
+  - MTGeometry (from `libs/MTGeometry`)
+
+EXTERNAL SOURCES:
+  MTGeometry:
+    :path: libs/MTGeometry
+
+SPEC CHECKSUMS:
+  MTGeometry: 2566680a36d3d8a50e7532194ae10e1d8f0fa316
+
+COCOAPODS: 0.26.2
