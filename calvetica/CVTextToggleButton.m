@@ -57,8 +57,13 @@
         [self insertSubview:self.selectionIndicator atIndex:0];
     }
 
-    label.font = [UIFont systemFontOfSize:label.font.pointSize
-                                   weight:(self.selected ? UIFontWeightSemibold : UIFontWeightRegular)];
+    // Only when it changes: this runs in layoutSubviews, and a font change invalidates
+    // the label's size, which can ask for another layout pass.
+    UIFont *font = [UIFont systemFontOfSize:label.font.pointSize
+                                     weight:(self.selected ? UIFontWeightSemibold : UIFontWeightRegular)];
+    if (![label.font isEqual:font]) {
+        label.font = font;
+    }
 
     CGFloat thickness   = 3;
     CGFloat width       = [label sizeThatFits:CGSizeMake(CGFLOAT_MAX, self.bounds.size.height)].width;
