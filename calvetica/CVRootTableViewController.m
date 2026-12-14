@@ -15,6 +15,11 @@
 
 - (void)dealloc
 {
+    // The table view's delegate and dataSource are weak, so they clear themselves;
+    // this only makes it explicit. A controller can be released off the main thread
+    // (by an EventKit completion block), and the table view is only touched on it.
+    if (![NSThread isMainThread]) return;
+
     // Only nil out if we're still the active delegate/dataSource
     // to avoid clobbering the new controller's assignment
     if (_tableView.delegate == self) {

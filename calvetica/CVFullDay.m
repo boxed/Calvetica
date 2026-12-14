@@ -29,7 +29,18 @@ static CGFloat const kAllDayBarHeight = 26.0f;
 
 - (void)dealloc
 {
-    [_allDayBar removeFromSuperview];
+    // The bar lives in the shared table view. This controller can be released off
+    // the main thread (by an EventKit completion block): remove it on the main one.
+    UIView *allDayBar = _allDayBar;
+    if (!allDayBar) return;
+    if ([NSThread isMainThread]) {
+        [allDayBar removeFromSuperview];
+    }
+    else {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [allDayBar removeFromSuperview];
+        });
+    }
 }
 
 #pragma mark - Public
