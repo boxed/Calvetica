@@ -187,7 +187,9 @@
         _weekNumber = d.weekNumber;
     }
     // 5 is the LAST_WEEK. The iCal equivalent for this is -1. Changes back to 5 so the numberButtonLabel can be set.
-    _weekNumber = (_weekNumber == -1 ? 5 : _weekNumber);
+    // Rules made elsewhere can use any of -53...53: anything from the end of the month
+    // counts as the last week, anything past the fourth as the fourth.
+    _weekNumber = (_weekNumber < 0 ? 5 : MIN(_weekNumber, 4));
     self.weekNumberButtonLabel.text = [_weekNumbersArray objectAtIndex:_weekNumber];
 
     if (self.initialRecurrenceRule.monthsOfTheYear && [self.initialRecurrenceRule.monthsOfTheYear count] > 0) {
