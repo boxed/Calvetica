@@ -12,17 +12,17 @@
 
 - (NSComparisonResult)compareWithReminder:(EKReminder *)reminder
 {
-    NSComparisonResult result = [self.dueDate compare:reminder.dueDate];
+    NSComparisonResult result = [self.cv_dueDate compare:reminder.cv_dueDate];
 
     if (result != NSOrderedSame) {
         return result;
     }
 
-    if (self.isAllDay != reminder.isAllDay) {
-        return self.isAllDay ? NSOrderedAscending : NSOrderedDescending;
+    if (self.cv_isAllDay != reminder.cv_isAllDay) {
+        return self.cv_isAllDay ? NSOrderedAscending : NSOrderedDescending;
     }
 
-    else if (self.isAllDay && reminder.isAllDay) {
+    else if (self.cv_isAllDay && reminder.cv_isAllDay) {
         return [self.mys_title localizedCaseInsensitiveCompare:reminder.mys_title];
     }
 

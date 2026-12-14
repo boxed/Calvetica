@@ -218,7 +218,7 @@ static CGFloat const kAllDayBarHeight = 26.0f;
                                                completion:^(NSArray *reminders)
              {
                  reminders = [reminders filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(EKReminder *reminder, NSDictionary *bindings) {
-                     return !reminder.isFloating || isToday;
+                     return !reminder.cv_isFloating || isToday;
                  }]];
                  [calendarItems addObjectsFromArray:reminders];
                  processCalendarItems(calendarItems, hours);
@@ -363,7 +363,7 @@ static CGFloat const kAllDayBarHeight = 26.0f;
         }
 
 
-        if (reminder.isAllDay) {
+        if (reminder.cv_isAllDay) {
             cell.timeLabel.hidden   = YES;
             cell.AMPMLabel.hidden   = YES;
             cell.allDayLabel.hidden = NO;

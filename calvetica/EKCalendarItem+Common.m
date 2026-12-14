@@ -43,7 +43,7 @@
         return [(EKEvent *)self isAllDay];
     }
     else {
-        return [(EKReminder *)self isAllDay];
+        return [(EKReminder *)self cv_isAllDay];
     }
 }
 

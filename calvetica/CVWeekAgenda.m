@@ -109,7 +109,7 @@
                                                completion:^(NSArray *reminders)
              {
                  reminders = [reminders filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(EKReminder *reminder, NSDictionary *bindings) {
-                     return !reminder.isFloating || isToday;
+                     return !reminder.cv_isFloating || isToday;
                  }]];
                  [calendarItems addObjectsFromArray:reminders];
                  processCalendarItems(calendarItems);

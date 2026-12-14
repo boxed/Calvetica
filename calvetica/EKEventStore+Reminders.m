@@ -27,7 +27,7 @@ static NSArray *__allReminders = nil;
             if ((options & MYSEKEventStoreReminderFetchOptionsExcludeCompleted) && reminder.completed) {
                 return NO;
             }
-            if (reminder.isFloating) {
+            if (reminder.cv_isFloating) {
                 return !(options & MYSEKEventStoreReminderFetchOptionsExcludeFloating);
             }
             return [reminder occursBetweenDate:fromDate date:toDate];

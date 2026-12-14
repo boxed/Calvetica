@@ -13,9 +13,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface EKReminder (Dates)
 @property (nonatomic, strong                   ) NSDate *startDate;
-@property (nonatomic, strong                   ) NSDate *dueDate;
-@property (nonatomic, assign, getter=isAllDay  ) BOOL   allDay;
-@property (nonatomic, assign, getter=isFloating) BOOL   floating;
+// Prefixed: EventKit has private EKReminder dueDate/allDay/floating accessors of its
+// own, and a category method with the same name would replace them for EventKit too.
+@property (nonatomic, strong, setter=cv_setDueDate:                         ) NSDate *cv_dueDate;
+@property (nonatomic, assign, getter=cv_isAllDay, setter=cv_setAllDay:      ) BOOL   cv_allDay;
+@property (nonatomic, assign, getter=cv_isFloating, setter=cv_setFloating:  ) BOOL   cv_floating;
 - (NSDate *)firstAvailableDate;
 @end
 

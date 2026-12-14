@@ -19,7 +19,7 @@
 - (void)setStartDate:(NSDate *)startDate
 {
     NSDateComponents *components = [startDate mt_components];
-    if (self.isAllDay) {
+    if (self.cv_isAllDay) {
         components.hour     = NSDateComponentUndefined;
         components.minute   = NSDateComponentUndefined;
         components.second   = NSDateComponentUndefined;
@@ -27,15 +27,15 @@
     self.startDateComponents = components;
 }
 
-- (NSDate *)dueDate
+- (NSDate *)cv_dueDate
 {
     return [NSDate mt_dateFromComponents:self.dueDateComponents];
 }
 
-- (void)setDueDate:(NSDate *)dueDate
+- (void)cv_setDueDate:(NSDate *)dueDate
 {
     NSDateComponents *components = [dueDate mt_components];
-    if (self.isAllDay) {
+    if (self.cv_isAllDay) {
         components.hour     = NSDateComponentUndefined;
         components.minute   = NSDateComponentUndefined;
         components.second   = NSDateComponentUndefined;
@@ -43,13 +43,13 @@
     self.dueDateComponents = components;
 }
 
-- (BOOL)isAllDay
+- (BOOL)cv_isAllDay
 {
     NSDateComponents *dateComponents = self.dueDateComponents ?: self.startDateComponents;
     return dateComponents.hour == NSDateComponentUndefined;
 }
 
-- (void)setAllDay:(BOOL)allDay
+- (void)cv_setAllDay:(BOOL)allDay
 {
     NSDate *startDate = self.startDate;
     if (startDate) {
@@ -62,7 +62,7 @@
         self.startDateComponents = dateComponents;
     }
 
-    NSDate *dueDate = self.dueDate;
+    NSDate *dueDate = self.cv_dueDate;
     if (dueDate) {
         NSDateComponents *dateComponents = [[dueDate mt_startOfCurrentDay] mt_components] ;
         if (allDay) {
@@ -74,12 +74,12 @@
     }
 }
 
-- (BOOL)isFloating
+- (BOOL)cv_isFloating
 {
     return (self.startDateComponents == nil) && (self.dueDateComponents == nil) && (self.completionDate == nil);
 }
 
-- (void)setFloating:(BOOL)floating
+- (void)cv_setFloating:(BOOL)floating
 {
     self.startDateComponents    = nil;
     self.dueDateComponents      = nil;
@@ -89,7 +89,7 @@
 - (NSDate *)firstAvailableDate
 {
     if (self.dueDateComponents) {
-        return self.dueDate;
+        return self.cv_dueDate;
     }
     else if (self.startDateComponents) {
         return self.startDate;

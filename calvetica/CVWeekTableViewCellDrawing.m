@@ -143,7 +143,7 @@
              for (EKReminder *reminder in reminders) {
 
                  NSDate *reminderDate = reminder.mys_date;
-                 if (reminder.isFloating && isThisWeek) {
+                 if (reminder.cv_isFloating && isThisWeek) {
                      reminderDate = endOfToday;
                  }
 

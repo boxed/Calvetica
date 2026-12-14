@@ -64,7 +64,7 @@
                                              return [event occursAtAllBetweenDate:[weekDay mt_startOfCurrentDay]
                                                                           andDate:[weekDay mt_endOfCurrentDay]];
                                          }
-                                         if (calendarItem.isReminder && [(EKReminder *)calendarItem isFloating]) {
+                                         if (calendarItem.isReminder && [(EKReminder *)calendarItem cv_isFloating]) {
                                              return [weekDay mt_isWithinSameDay:today];
                                          }
                                          return [calendarItem.mys_date mt_isWithinSameDay:weekDay];
