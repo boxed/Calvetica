@@ -803,6 +803,11 @@ typedef NS_ENUM(NSUInteger, CVRootMonthViewMoveDirection) {
         // cancelled delete would leave the list one model short of the table.
         [eventToDelete removeThenDoActionBlock:^(void) {
             [self.rootTableViewController removeCalendarItem:calendarItem];
+            // the cell may have scrolled off, or the table reloaded, by now
+            if (!indexPath) {
+                [self.rootTableView reloadData];
+                return;
+            }
             if (![eventToDelete.startDate mt_isStartOfAnHour] ||
                 calendarItem.mys_isAllDay ||
                 self.rootTableMode != CVRootTableViewModeFull)
