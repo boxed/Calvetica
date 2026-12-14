@@ -178,9 +178,7 @@
                 };
 
                 setterBlock = ^(id self, long long value) {
-                    @synchronized(self) {
-                        [self setSettingsObject:@(value) forPropertyName:propertyName];
-                    }
+                    [self setSettingsObject:@(value) forPropertyName:propertyName];
                 };
             }
                 break;
@@ -196,9 +194,7 @@
                 };
 
                 setterBlock = ^(id self, BOOL value) {
-                    @synchronized(self) {
-                        [self setSettingsObject:@(value) forPropertyName:propertyName];
-                    }
+                    [self setSettingsObject:@(value) forPropertyName:propertyName];
                 };
             }
                 break;
@@ -214,9 +210,7 @@
                 };
 
                 setterBlock = ^(id self, char value) {
-                    @synchronized(self) {
-                        [self setSettingsObject:@(value) forPropertyName:propertyName];
-                    }
+                    [self setSettingsObject:@(value) forPropertyName:propertyName];
                 };
             }
                 break;
@@ -232,9 +226,7 @@
                 };
 
                 setterBlock = ^(id self, int value) {
-                    @synchronized(self) {
-                        [self setSettingsObject:@(value) forPropertyName:propertyName];
-                    }
+                    [self setSettingsObject:@(value) forPropertyName:propertyName];
                 };
             }
                 break;
@@ -250,9 +242,7 @@
                 };
 
                 setterBlock = ^(id self, float value) {
-                    @synchronized(self) {
-                        [self setSettingsObject:@(value) forPropertyName:propertyName];
-                    }
+                    [self setSettingsObject:@(value) forPropertyName:propertyName];
                 };
             }
                 break;
@@ -268,9 +258,7 @@
                 };
 
                 setterBlock = ^(id self, double value) {
-                    @synchronized(self) {
-                        [self setSettingsObject:@(value) forPropertyName:propertyName];
-                    }
+                    [self setSettingsObject:@(value) forPropertyName:propertyName];
                 };
             }
                 break;
@@ -286,9 +274,7 @@
                 };
 
                 setterBlock = ^(id self, id value) {
-                    @synchronized(self) {
-                        [self setSettingsObject:value forPropertyName:propertyName];
-                    }
+                    [self setSettingsObject:value forPropertyName:propertyName];
                 };
             }
                 break;
@@ -365,9 +351,11 @@
         }
         [[NSUserDefaults standardUserDefaults] setObject:object forKey:key];
         [[NSUserDefaults standardUserDefaults] synchronize];
-        [[NSNotificationCenter defaultCenter] postNotificationName:MYSSharedSettingsChangedNotification
-                                                            object:@[propertyName]];
     }
+    // Outside the lock: observers run synchronously and may take locks of their own,
+    // and a thread waiting on this one while holding one of those would deadlock.
+    [[NSNotificationCenter defaultCenter] postNotificationName:MYSSharedSettingsChangedNotification
+                                                        object:@[propertyName]];
 }
 
 
