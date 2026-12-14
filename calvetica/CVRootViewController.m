@@ -808,18 +808,31 @@ typedef NS_ENUM(NSUInteger, CVRootMonthViewMoveDirection) {
                 [self.rootTableView reloadData];
                 return;
             }
-            if (![eventToDelete.startDate mt_isStartOfAnHour] ||
-                calendarItem.mys_isAllDay ||
-                self.rootTableMode != CVRootTableViewModeFull)
-            {
-                [self.rootTableView beginUpdates];
-				[self.rootTableView deleteRowsAtIndexPaths:@[indexPath]
-                                          withRowAnimation:UITableViewRowAnimationFade];
-                [self.rootTableView endUpdates];
+            // Follow what the list actually did: it drops the row, or (full day, an
+            // event on the hour) keeps it as an empty slot. Guessing from the event
+            // gets continued events wrong, and UIKit throws on a row count mismatch.
+            UITableView *tableView  = self.rootTableView;
+            NSInteger section       = indexPath.section;
+            // the confirm alert can stay up while the table reloads underneath it
+            if (section >= tableView.numberOfSections ||
+                indexPath.row >= [tableView numberOfRowsInSection:section]) {
+                [tableView reloadData];
+                return;
+            }
+            NSInteger shownRows     = [tableView numberOfRowsInSection:section];
+            NSInteger modelRows     = [tableView.dataSource tableView:tableView numberOfRowsInSection:section];
+            if (modelRows == shownRows - 1) {
+                [tableView beginUpdates];
+				[tableView deleteRowsAtIndexPaths:@[indexPath]
+                                 withRowAnimation:UITableViewRowAnimationFade];
+                [tableView endUpdates];
+            }
+            else if (modelRows == shownRows) {
+                [tableView reloadRowsAtIndexPaths:@[indexPath]
+                                 withRowAnimation:UITableViewRowAnimationFade];
             }
             else {
-                [self.rootTableView reloadRowsAtIndexPaths:@[indexPath]
-                                          withRowAnimation:UITableViewRowAnimationFade];
+                [tableView reloadData];
             }
         } cancelBlock:^(void) {}];
 
