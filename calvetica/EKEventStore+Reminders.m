@@ -66,23 +66,30 @@ static NSArray *__allReminders = nil;
  */
 - (BOOL)fetchAllRemindersInCalendars:(NSArray *)calendars completion:(void (^)(NSArray *allReminders))completion
 {
-    [[EKEventStore sharedRemindersFetchingLock] lock];
-    BOOL cached = NO;
+    // The lock only guards the cache itself. Holding it while a completion runs, or
+    // while EventKit is asked, deadlocks as soon as a completion reaches back in here.
+    NSLock *lock = [EKEventStore sharedRemindersFetchingLock];
+    [lock lock];
     NSArray *remindersCache = [__allReminders copy];
+    if (!remindersCache) {
+        // callers in the meantime get an empty list rather than starting fetches of their own
+        __allReminders = @[];
+    }
+    [lock unlock];
+
     if (remindersCache) {
         if (completion) completion(remindersCache);
-        cached = YES;
+        return YES;
     }
-    else {
-        __allReminders = @[];
-        NSPredicate *predicate = [[EKEventStore sharedStore] predicateForRemindersInCalendars:calendars];
-        [self fetchRemindersMatchingPredicate:predicate completion:^(NSArray *reminders) {
-            __allReminders = [reminders copy];
-            if (completion) completion(reminders);
-        }];
-    }
-    [[EKEventStore sharedRemindersFetchingLock] unlock];
-    return cached;
+
+    NSPredicate *predicate = [[EKEventStore sharedStore] predicateForRemindersInCalendars:calendars];
+    [self fetchRemindersMatchingPredicate:predicate completion:^(NSArray *reminders) {
+        [lock lock];
+        __allReminders = [reminders copy];
+        [lock unlock];
+        if (completion) completion(reminders);
+    }];
+    return NO;
 }
 
 + (NSLock *)sharedRemindersFetchingLock
