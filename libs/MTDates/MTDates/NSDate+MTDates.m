@@ -579,6 +579,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_yearsSinceDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *comps = [[NSDate mt_calendar] components:NSCalendarUnitYear fromDate:date toDate:self options:0];
     NSInteger years = [comps year];
@@ -589,6 +591,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_yearsUntilDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *comps = [[NSDate mt_calendar] components:NSCalendarUnitYear fromDate:self toDate:date options:0];
     NSInteger years = [comps year];
@@ -714,6 +718,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_monthsSinceDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *components = [[NSDate mt_calendar] components:NSCalendarUnitMonth fromDate:date toDate:self options:0];
     NSInteger months = [components month];
@@ -724,6 +730,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_monthsUntilDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *components = [[NSDate mt_calendar] components:NSCalendarUnitMonth fromDate:self toDate:date options:0];
     NSInteger months = [components month];
@@ -853,6 +861,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_weeksSinceDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *components = [[NSDate mt_calendar] components:NSCalendarUnitWeekOfYear fromDate:date toDate:self options:0];
     NSInteger weeks = [components weekOfYear];
@@ -862,6 +872,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_weeksUntilDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *components = [[NSDate mt_calendar] components:NSCalendarUnitWeekOfYear fromDate:self toDate:date options:0];
     NSInteger weeks = [components weekOfYear];
@@ -989,6 +1001,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_daysSinceDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *comps = [[NSDate mt_calendar] components:NSCalendarUnitDay fromDate:date toDate:self options:0];
     NSInteger days = [comps day];
@@ -999,6 +1013,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_daysUntilDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *comps = [[NSDate mt_calendar] components:NSCalendarUnitDay fromDate:self toDate:date options:0];
     NSInteger days = [comps day];
@@ -1125,6 +1141,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_hoursSinceDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *comps = [[NSDate mt_calendar] components:NSCalendarUnitHour fromDate:date toDate:self options:0];
     NSInteger hours = [comps hour];
@@ -1135,6 +1153,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_hoursUntilDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *comps = [[NSDate mt_calendar] components:NSCalendarUnitHour fromDate:self toDate:date options:0];
     NSInteger hours = [comps hour];
@@ -1261,6 +1281,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_minutesSinceDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *comps = [[NSDate mt_calendar] components:NSCalendarUnitMinute fromDate:date toDate:self options:0];
     NSInteger minutes = [comps minute];
@@ -1271,6 +1293,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_minutesUntilDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *comps = [[NSDate mt_calendar] components:NSCalendarUnitMinute fromDate:self toDate:date options:0];
     NSInteger minutes = [comps minute];
@@ -1333,6 +1357,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_secondsSinceDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *comps = [[NSDate mt_calendar] components:NSCalendarUnitSecond fromDate:date toDate:self options:0];
     NSInteger seconds = [comps second];
@@ -1343,6 +1369,8 @@ static NSDateFormatterStyle         __timeStyle             = NSDateFormatterSho
 
 - (NSInteger)mt_secondsUntilDate:(NSDate *)date
 {
+    // NSCalendar warns that a nil date will throw in some future release
+    if (!date) return 0;
 	[[NSDate sharedRecursiveLock] lock];
     NSDateComponents *comps = [[NSDate mt_calendar] components:NSCalendarUnitSecond fromDate:self toDate:date options:0];
     NSInteger seconds = [comps second];
