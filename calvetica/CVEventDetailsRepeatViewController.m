@@ -202,6 +202,11 @@
 
 - (void)updateSelectedYearWithAnimation:(BOOL)animate 
 {
+    // The list runs from the event's start year. A rule can end in an earlier year
+    // (the event was moved past its end) or past the list: there is no row for those.
+    NSInteger firstYear = [self.startDate mt_year];
+    _selectedYear = MIN(MAX(_selectedYear, firstYear), firstYear + [self yearCount] - 1);
+
     [self.dateYear reloadData];
     [self.dateYear selectRowAtIndexPath:[self indexPathForYear:_selectedYear] animated:animate scrollPosition:UITableViewScrollPositionMiddle];
 }
