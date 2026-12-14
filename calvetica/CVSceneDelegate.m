@@ -86,8 +86,9 @@
             NSArray *components = [pair componentsSeparatedByString:@"="];
             if ([components count] == 2) {
                 NSString *key   = components[0];
+                // nil for a malformed escape such as "%zz": skip that pair
                 NSString *value = [components[1] stringByRemovingPercentEncoding];
-                [options setObject:value forKey:key];
+                if (value) [options setObject:value forKey:key];
             }
         }
     }
@@ -97,7 +98,8 @@
         NSString *dateString = options[@"date"];
         NSDate *date = [NSDate date];
         if ([dateString length] > 0) {
-            date = [NSDate mt_dateFromISOString:dateString];
+            // an unparseable date falls back to now
+            date = [NSDate mt_dateFromISOString:dateString] ?: date;
         }
 
         CVRootViewController *rootViewController = [self rootViewController];
