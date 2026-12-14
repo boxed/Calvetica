@@ -7,6 +7,7 @@
 //
 
 #import "CVViewController.h"
+#import "CVAppDelegate.h"
 #import "CVPageModalViewController.h"
 #import "CVPopoverModalViewController_iPad.h"
 #import "UIViewController+Utilities.h"
@@ -94,13 +95,13 @@
     if (self.parentViewController) {
         return self;
     }
-    else if ([UIApplication sharedApplication].windows.firstObject.rootViewController == self) {
+    else if ([CVAppDelegate mainWindow].rootViewController == self) {
         return self;
     }
     else if (self.containingViewController) {
         return [self.containingViewController closestSystemPresentedViewController];
     }
-    return (CVViewController *)[UIApplication sharedApplication].windows.firstObject.rootViewController;
+    return (CVViewController *)[CVAppDelegate mainWindow].rootViewController;
 }
 
 

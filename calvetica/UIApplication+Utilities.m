@@ -6,6 +6,7 @@
 //
 
 #import "UIApplication+Utilities.h"
+#import "CVAppDelegate.h"
 #import "CVAlertViewController.h"
 #import "CVHUD.h"
 #import "CVViewController.h"
@@ -16,7 +17,7 @@
 
 - (CVViewController *)topmostSystemPresentedViewController 
 {
-    CVViewController *topmost = (CVViewController *)self.windows.firstObject.rootViewController;
+    CVViewController *topmost = (CVViewController *)[CVAppDelegate mainWindow].rootViewController;
     
     // climb down the presented view controller chain until we get the top most presented view controller
     while (topmost.presentedViewController) {

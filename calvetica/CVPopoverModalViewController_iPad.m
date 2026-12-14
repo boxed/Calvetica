@@ -7,6 +7,7 @@
 //
 
 #import "CVPopoverModalViewController_iPad.h"
+#import "CVAppDelegate.h"
 #import "geometry.h"
 
 
@@ -104,7 +105,7 @@ typedef struct {
 - (void)keyboardWillShow:(NSNotification *)aNotification 
 {
 	CGRect f = _modalViewContainer.frame;
-	UIView *rootView = [UIApplication sharedApplication].windows.firstObject.rootViewController.view;
+	UIView *rootView = [CVAppDelegate mainWindow].rootViewController.view;
 	keyboardAppearedModalSavedYCoord = -1;
 	
 	NSDictionary* info = [aNotification userInfo];

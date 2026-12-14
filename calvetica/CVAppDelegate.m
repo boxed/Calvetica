@@ -395,17 +395,23 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
     }
 }
 
+// The window the storyboard puts the root view controller in. Not just the key or
+// first window: UIKit adds windows of its own (keyboard, text effects) to the scene.
 + (UIWindow *)mainWindow
 {
     UIWindow *fallback = nil;
     for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
-        if ([scene isKindOfClass:[UIWindowScene class]]) {
-            UIWindowScene *windowScene = (UIWindowScene *)scene;
-            for (UIWindow *window in windowScene.windows) {
-                if (window.isKeyWindow) return window;
-                if (!fallback) fallback = window;
+        if (![scene isKindOfClass:[UIWindowScene class]]) continue;
+        id<UIWindowSceneDelegate> delegate = (id<UIWindowSceneDelegate>)scene.delegate;
+        UIWindow *window = ([delegate respondsToSelector:@selector(window)] ? delegate.window : nil);
+        if (!window) {
+            for (UIWindow *candidate in ((UIWindowScene *)scene).windows) {
+                if (candidate.isKeyWindow) { window = candidate; break; }
             }
         }
+        if (!window) continue;
+        if (scene.activationState == UISceneActivationStateForegroundActive) return window;
+        if (!fallback) fallback = window;
     }
     return fallback;
 }

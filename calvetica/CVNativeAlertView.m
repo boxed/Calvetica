@@ -6,6 +6,7 @@
 //
 
 #import "CVNativeAlertView.h"
+#import "CVAppDelegate.h"
 #import "CVDebug.h"
 
 @interface CVNativeAlertView () <AVAudioPlayerDelegate>
@@ -81,7 +82,7 @@ static CVNativeAlertView *_activeInstance = nil;
 
 + (UIViewController *)topViewController
 {
-    UIViewController *root = [UIApplication sharedApplication].windows.firstObject.rootViewController;
+    UIViewController *root = [CVAppDelegate mainWindow].rootViewController;
     while (root.presentedViewController) {
         root = root.presentedViewController;
     }
