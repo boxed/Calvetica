@@ -44,6 +44,9 @@
 {
     NSMutableParagraphStyle *style = [NSMutableParagraphStyle new];
     style.lineBreakMode = lineBreakMode;
+    // The old call always drew the first line whole, however short the rect;
+    // this one clips to the rect, and callers pass rects as tall as a month dot.
+    rect.size.height = MAX(rect.size.height, ceil(font.lineHeight));
     [self drawInRect:rect withAttributes:@{ NSFontAttributeName            : font,
                                             NSForegroundColorAttributeName : color,
                                             NSParagraphStyleAttributeName  : style }];

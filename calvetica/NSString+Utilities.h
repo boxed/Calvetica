@@ -18,6 +18,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (CGSize)cv_sizeWithFont:(UIFont *)font;
 /// Draws into the current context like the old -drawInRect:withFont:lineBreakMode:,
 /// but in an explicit color (the old call used the context's fill color).
+/// Like the old call, it always has room for at least one whole line.
 - (void)cv_drawInRect:(CGRect)rect font:(UIFont *)font color:(UIColor *)color lineBreakMode:(NSLineBreakMode)lineBreakMode;
 
 @end
